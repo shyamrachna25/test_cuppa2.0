@@ -1,0 +1,14 @@
+.main {
+  flex: 1;
+  animation: enter 360ms var(--ease-out);
+}
+
+.main:focus {
+  outline: none;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,224 @@
+import { useMemo, useRef, useState } from 'react';
+import { PenLine, Trash2, SearchX } from 'lucide-react';
+import Button from '../../../components/ui/Button.jsx';
+import Dialog from '../../../components/ui/Dialog.jsx';
+import EmptyState from '../../../components/ui/EmptyState.jsx';
+import Pagination from '../../../components/ui/Pagination.jsx';
+import { useAuth } from '../../../context/AuthContext.jsx';
+import { useToast } from '../../../context/ToastContext.jsx';
+import useDocumentTitle from '../../../hooks/useDocumentTitle.js';
+import useDebouncedValue from '../../../hooks/useDebouncedValue.js';
+import { pluralize } from '../../../utils/format.js';
+import useReviews from '../hooks/useReviews.js';
+import ReviewCard from '../components/ReviewCard.jsx';
+import ReviewFilters from '../components/ReviewFilters.jsx';
+import styles from './TastingBoardPage.module.css';
+
+const PAGE_SIZE = 9;
+const DEFAULT_FILTERS = {
+  q: '',
+  origin: '',
+  roast: '',
+  rating: '',
+  sort: 'newest',
+  note: '',
+  mine: false,
+};
+
+export default function TastingBoardPage() {
+  useDocumentTitle('Tasting Board');
+  const { user } = useAuth();
+  const { notify } = useToast();
+  const { reviews, isOwner, deleteReview } = useReviews(user);
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const [page, setPage] = useState(1);
+  const [deleting, setDeleting] = useState(null);
+  const cancelRef = useRef(null);
+  const resultsRef = useRef(null);
+
+  const origins = useMemo(
+    () => [...new Set(reviews.map((r) => r.origin.split(',')[0].trim()))].sort(),
+    [reviews],
+  );
+  const popularNotes = useMemo(() => {
+    const counts = new Map();
+    reviews.forEach((r) => r.notes.forEach((n) => counts.set(n, (counts.get(n) ?? 0) + 1)));
+    return [...counts.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, 10)
+      .map(([n]) => n);
+  }, [reviews]);
+
+  const isFiltering = JSON.stringify(filters) !== JSON.stringify(DEFAULT_FILTERS);
+
+  const featured = useMemo(() => {
+    const top = reviews.filter((r) => r.rating === 5).sort((a, b) => (a.date < b.date ? 1 : -1));
+    return top[0] ?? null;
+  }, [reviews]);
+
+  const filtered = useMemo(() => {
+    const q = filters.q.trim().toLowerCase();
+    const list = reviews.filter((r) => {
+      if (featured && !isFiltering && r.id === featured.id) return false;
+      if (
+        q &&
+        ![r.coffee, r.roaster, r.origin, ...r.notes].some((s) => s.toLowerCase().includes(q))
+      )
+        return false;
+      if (filters.origin && r.origin.split(',')[0].trim() !== filters.origin) return false;
+      if (filters.roast && r.roastLevel !== filters.roast) return false;
+      if (
+        filters.rating &&
+        (filters.rating === '5' ? r.rating !== 5 : r.rating < Number(filters.rating))
+      )
+        return false;
+      if (filters.note && !r.notes.includes(filters.note)) return false;
+      if (filters.mine && r.authorId !== user?.id) return false;
+      return true;
+    });
+    return list.sort((a, b) =>
+      filters.sort === 'rating'
+        ? b.rating - a.rating || (a.date < b.date ? 1 : -1)
+        : a.date < b.date
+          ? 1
+          : a.date > b.date
+            ? -1
+            : 0,
+    );
+  }, [reviews, filters, featured, isFiltering, user]);
+
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const current = Math.min(page, pageCount);
+  const items = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  const countText = filtered.length
+    ? `${pluralize(filtered.length, 'review')}`
+    : 'No reviews match';
+  const announced = useDebouncedValue(countText, 700);
+
+  const updateFilters = (patch) => {
+    setFilters((f) => ({ ...f, ...patch }));
+    setPage(1);
+  };
+
+  const goToPage = (p) => {
+    setPage(p);
+    requestAnimationFrame(() => {
+      resultsRef.current?.scrollIntoView({ block: 'start' });
+      resultsRef.current?.focus({ preventScroll: true });
+    });
+  };
+
+  const confirmDelete = () => {
+    deleteReview(deleting.id);
+    notify({ tone: 'success', message: `Your review of ${deleting.coffee} was deleted.` });
+    setDeleting(null);
+  };
+
+  const writeHref = user ? '/tasting-board/new' : '/login?next=%2Ftasting-board%2Fnew';
+
+  return (
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <div>
+          <p className={styles.eyebrow}>Community · {pluralize(reviews.length, 'review')}</p>
+          <h1 className={styles.title}>
+            The Tasting <em>Board</em>
+          </h1>
+          <p className={styles.intro}>
+            Honest notes from people who brew at home. Find your next bag by origin, roast or the
+            flavours you love — then share what’s in your cup.
+          </p>
+        </div>
+        <div className={styles.headerAction}>
+          <Button to={writeHref} size="lg" icon={PenLine}>
+            Write a review
+          </Button>
+          {!user && <p className={styles.hint}>You’ll be asked to log in first.</p>}
+        </div>
+      </header>
+
+      {featured && !isFiltering && (
+        <ReviewCard review={featured} isOwner={isOwner(featured)} onDelete={setDeleting} featured />
+      )}
+
+      <ReviewFilters
+        filters={filters}
+        origins={origins}
+        popularNotes={popularNotes}
+        onChange={updateFilters}
+        onClear={() => updateFilters(DEFAULT_FILTERS)}
+        signedIn={Boolean(user)}
+      />
+
+      <section aria-labelledby="reviews-title" className={styles.results}>
+        <div className={styles.resultsHead}>
+          <h2 id="reviews-title" ref={resultsRef} tabIndex={-1} className={styles.resultsTitle}>
+            {isFiltering ? 'Matching reviews' : 'Latest reviews'}
+          </h2>
+          <p className={styles.count} aria-hidden="true">
+            {countText}
+          </p>
+          <p className="visually-hidden" role="status">
+            {announced}
+          </p>
+        </div>
+        {items.length ? (
+          <ul className={styles.grid} role="list">
+            {items.map((review) => (
+              <li key={review.id}>
+                <ReviewCard review={review} isOwner={isOwner(review)} onDelete={setDeleting} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState
+            title={
+              filters.mine
+                ? 'You haven’t written any reviews yet'
+                : 'No reviews match those filters'
+            }
+            illustration={<SearchX className={styles.emptyIcon} />}
+            actions={
+              <>
+                <Button variant="secondary" onClick={() => updateFilters(DEFAULT_FILTERS)}>
+                  Clear filters
+                </Button>
+                <Button to={writeHref} icon={PenLine}>
+                  Write a review
+                </Button>
+              </>
+            }
+          >
+            <p>Try another origin or tasting note — or be the first to review it.</p>
+          </EmptyState>
+        )}
+        <Pagination page={current} pageCount={pageCount} onChange={goToPage} label="Review pages" />
+      </section>
+
+      <Dialog
+        open={Boolean(deleting)}
+        onClose={() => setDeleting(null)}
+        tone="danger"
+        icon={Trash2}
+        initialFocusRef={cancelRef}
+        returnFocusRef={resultsRef}
+        title="Delete your review?"
+        description={
+          deleting
+            ? `Your review of “${deleting.coffee}” by ${deleting.roaster} will be removed from the Tasting Board. You can’t undo this.`
+            : null
+        }
+        footer={
+          <>
+            <Button ref={cancelRef} variant="secondary" onClick={() => setDeleting(null)}>
+              Cancel
+            </Button>
+            <Button variant="danger" icon={Trash2} onClick={confirmDelete}>
+              Delete review
+            </Button>
+          </>
+        }
+      />
+    </div>
+  );
+}

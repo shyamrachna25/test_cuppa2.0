@@ -1,0 +1,16 @@
+.target {
+  padding: var(--space-4);
+  border: 1px solid #e9c3bd;
+  border-left: 4px solid var(--danger);
+  border-radius: var(--radius-md);
+  background: var(--danger-100);
+}
+
+.bean {
+  font-weight: 700;
+}
+
+.meta {
+  font-size: var(--text-sm);
+  color: #5a3f37;
+}

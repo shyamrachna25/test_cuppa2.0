@@ -1,0 +1,47 @@
+.score {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cups {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.sm svg {
+  width: 16px;
+  height: 16px;
+}
+
+.md svg {
+  width: 20px;
+  height: 20px;
+}
+
+.lg svg {
+  width: 28px;
+  height: 28px;
+}
+
+.dark .on {
+  color: var(--roast);
+}
+
+.dark .off {
+  color: #a89886;
+}
+
+.light .on {
+  color: var(--crema);
+}
+
+.light .off {
+  color: rgb(248 245 239 / 0.45);
+}
+
+.label {
+  font-weight: 700;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}

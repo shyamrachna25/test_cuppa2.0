@@ -1,0 +1,236 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  transition:
+    box-shadow var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.art {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 9.5rem;
+  padding-top: var(--space-4);
+  background: linear-gradient(to top, var(--oat) 0 14px, transparent 14px), var(--oat-200);
+}
+
+.bag {
+  width: 6.5rem;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.card:hover .bag {
+  transform: rotate(-3deg) translateY(-3px);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-5) var(--space-4);
+}
+
+.kicker {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sage);
+}
+
+.topline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.mine {
+  padding: 1px 10px;
+  border: 1px solid var(--sage);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--sage-700);
+  background: var(--sage-100);
+}
+
+.coffee {
+  font-size: var(--text-xl);
+  line-height: var(--leading-snug);
+}
+
+.roaster {
+  font-weight: 600;
+  margin-top: calc(var(--space-1) * -1);
+}
+
+.origin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.origin svg {
+  width: 15px;
+  height: 15px;
+}
+
+.notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: var(--space-1) 0;
+}
+
+.notes li {
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--oat);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.text {
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.byline svg {
+  width: 16px;
+  height: 16px;
+}
+
+.byline span:not([aria-hidden]) {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--color-text);
+}
+
+.action:hover {
+  background: var(--oat-200);
+  border-color: var(--color-border);
+}
+
+.action svg {
+  width: 15px;
+  height: 15px;
+}
+
+.danger {
+  color: var(--danger);
+}
+
+.danger:hover {
+  background: var(--danger-100);
+}
+
+/* Featured: horizontal editorial layout */
+.featured {
+  flex-direction: row;
+}
+
+.featured .art {
+  flex: 0 0 38%;
+  height: auto;
+  align-items: center;
+  padding: var(--space-8);
+  background:
+    radial-gradient(circle at 50% 90%, rgb(48 34 27 / 0.12), transparent 40%), var(--sage-100);
+}
+
+.featured .bag {
+  width: 70%;
+  max-width: 13rem;
+}
+
+.featured .body {
+  padding: var(--space-8);
+  gap: var(--space-3);
+}
+
+.featured .coffee {
+  font-size: var(--text-3xl);
+}
+
+.featured .text {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--text-lg);
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+@media (max-width: 48rem) {
+  .featured {
+    flex-direction: column;
+  }
+
+  .featured .art {
+    height: 12rem;
+    padding: var(--space-4);
+  }
+
+  .featured .bag {
+    width: 8rem;
+  }
+
+  .featured .body {
+    padding: var(--space-5);
+  }
+}

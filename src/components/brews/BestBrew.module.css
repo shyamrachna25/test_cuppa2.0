@@ -1,0 +1,133 @@
+.best {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-8);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgb(184 116 63 / 0.35), transparent 55%), var(--espresso);
+  color: var(--cream);
+  box-shadow: var(--shadow-lg);
+}
+
+.ring {
+  position: absolute;
+  top: -70px;
+  right: -60px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  border: 14px solid rgb(233 201 163 / 0.12);
+  box-shadow: inset 0 0 0 4px rgb(233 201 163 / 0.08);
+  pointer-events: none;
+}
+
+.head {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.eyebrow {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--crema);
+}
+
+.title {
+  position: relative;
+  max-width: 24ch;
+  font-size: var(--text-3xl);
+  color: var(--warm-white);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  color: #eadfd1;
+}
+
+.meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.meta svg {
+  width: 16px;
+  height: 16px;
+  color: var(--crema);
+}
+
+.notes {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--text-lg);
+  line-height: 1.5;
+  color: #f4ece2;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin-top: var(--space-2);
+}
+
+.actions a:focus-visible,
+.link:focus-visible {
+  outline-color: var(--color-focus-on-dark);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--cream);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.link svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 30rem) {
+  .best {
+    padding: var(--space-6) var(--space-5);
+  }
+
+  .actions > a {
+    flex: 1 1 100%;
+  }
+}
+
+.roaster {
+  display: block;
+  font-family: var(--font-body);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--crema);
+}
+
+.lot {
+  display: block;
+  margin-top: var(--space-1);
+}

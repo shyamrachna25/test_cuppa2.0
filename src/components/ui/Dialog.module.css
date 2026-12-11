@@ -1,0 +1,142 @@
+.dialog {
+  width: min(100% - 2rem, var(--dialog-width));
+  max-height: min(100% - 2rem, 48rem);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-lg);
+  overflow: auto;
+}
+
+.sm {
+  --dialog-width: 30rem;
+}
+
+.md {
+  --dialog-width: 38rem;
+}
+
+.lg {
+  --dialog-width: 46rem;
+}
+
+.dialog::backdrop {
+  background: rgb(34 24 15 / 0.55);
+}
+
+.dialog[open] {
+  animation: rise var(--duration-base) var(--ease-out);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-6) var(--space-4);
+}
+
+.headings {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--text-xl);
+}
+
+.description {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.iconWrap {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--oat);
+  color: var(--espresso);
+}
+
+.danger .iconWrap {
+  background: var(--danger-100);
+  color: var(--danger);
+}
+
+.icon {
+  width: 22px;
+  height: 22px;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.close:hover {
+  background: var(--oat-200);
+  color: var(--color-text);
+}
+
+.close svg {
+  width: 20px;
+  height: 20px;
+}
+
+.body {
+  padding: 0 var(--space-6) var(--space-4);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6) var(--space-6);
+}
+
+@media (max-width: 30rem) {
+  .header {
+    padding: var(--space-5) var(--space-4) var(--space-3);
+  }
+
+  .body {
+    padding: 0 var(--space-4) var(--space-3);
+  }
+
+  .footer {
+    padding: var(--space-3) var(--space-4) var(--space-5);
+  }
+
+  .footer > * {
+    flex: 1 1 100%;
+  }
+
+  .iconWrap {
+    display: none;
+  }
+}

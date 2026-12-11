@@ -1,0 +1,29 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: var(--space-20) var(--gutter);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.art {
+  width: 140px;
+  color: var(--roast);
+}
+
+.title {
+  font-size: var(--text-3xl);
+  color: var(--color-text);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}

@@ -1,0 +1,52 @@
+{
+  "name": "cuppa-2-prototype",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Cuppa 2.0 \u2014 an experimental redesign of the Cuppa coffee brew log and tasting board (CS 5610 prototype).",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:a11y": "node scripts/a11y-audit.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
+    "check": "npm run lint && npm run format:check && npm run test && npm run build",
+    "test:e2e": "node scripts/workflow.mjs",
+    "test:responsive": "node scripts/responsive-check.mjs",
+    "test:keyboard": "node scripts/keyboard-check.mjs",
+    "test:browser": "npm run test:a11y && npm run test:e2e && npm run test:keyboard && npm run test:responsive"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.2.5",
+    "@fontsource-variable/playfair-display": "^5.2.5",
+    "lucide-react": "^0.468.0",
+    "prop-types": "^15.8.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.1.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.1",
+    "@eslint/js": "^9.17.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "eslint": "^9.17.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react": "^7.37.2",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "eslint-plugin-react-refresh": "^0.4.16",
+    "globals": "^15.14.0",
+    "playwright-core": "^1.49.1",
+    "prettier": "^3.4.2",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8"
+  }
+}

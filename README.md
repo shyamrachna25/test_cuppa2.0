@@ -1,0 +1,355 @@
+# Cuppa 2.0 — Coffee Brew Log & Tasting Board (redesign prototype)
+
+An experimental, high-fidelity redesign of **Cuppa**, built for the CS 5610 Web Development final
+project at Northeastern University. Cuppa helps people record coffee brewing recipes, recreate their
+best brews, and discover coffee through community tasting reviews.
+
+> **This repository is a disposable design playground.** It is a standalone static frontend with
+> mock data. It does not connect to the original Cuppa repository, its MongoDB database, its Render
+> deployment, or any production credentials. Approved designs will be migrated into a separate fork
+> of the original project.
+
+![Homepage, desktop](docs/screenshots/home-desktop.png)
+
+---
+
+## Contents
+
+- [Quick start](#quick-start)
+- [Demo walkthrough](#demo-walkthrough)
+- [Design direction](#design-direction)
+- [Architecture](#architecture)
+- [Implemented features](#implemented-features)
+- [Usability findings → fixes](#usability-findings--fixes)
+- [Accessibility](#accessibility)
+- [Test results](#test-results)
+- [Deployment](#deployment)
+- [Screenshots](#screenshots)
+- [Mock functionality to connect to the backend](#mock-functionality-to-connect-to-the-backend)
+- [Known limitations](#known-limitations)
+
+## Quick start
+
+Requires Node 20+.
+
+```bash
+npm install
+npm run dev          # http://localhost:5173
+```
+
+| Script                    | What it does                                                          |
+| ------------------------- | --------------------------------------------------------------------- |
+| `npm run dev`             | Vite dev server                                                       |
+| `npm run build`           | Production build into `dist/`                                         |
+| `npm run preview`         | Serve the build at http://localhost:4173 (needed by the checks below) |
+| `npm run lint`            | ESLint (React, hooks, **jsx-a11y strict**, Prettier-compatible)       |
+| `npm run format:check`    | Prettier check (`npm run format` to fix)                              |
+| `npm test`                | Vitest unit tests for utilities and the data generator                |
+| `npm run test:e2e`        | Playwright run-through of the full 13-step demo workflow              |
+| `npm run test:a11y`       | axe-core audit of every route and interactive state                   |
+| `npm run test:responsive` | Horizontal-overflow + “Log a Brew above the fold” check at 6 widths   |
+| `npm run screenshots`     | Regenerates `docs/screenshots/`                                       |
+| `npm run check`           | lint + format check + unit tests + build                              |
+
+The browser-based scripts use your installed Google Chrome through `playwright-core`
+(no browser download). Set `CHROME_PATH` if Chrome lives elsewhere, and `BASE_URL` to test another
+host. Run `npm run build && npm run preview` in one terminal first.
+
+## Demo walkthrough
+
+On **Login**, choose **Continue with demo account** to sign in as `avery`, whose journal holds
+1,200 deterministic sample brews. Or create your own account on **Register** to see the empty
+journal. Everything you do is saved in this browser's `localStorage`. **Reset demo data**, at the
+bottom of My Brews, restores the original 1,200 brews.
+
+The full scripted workflow from the brief works end to end, and `npm run test:e2e` checks it
+automatically:
+
+1. Create an account or enter the demo account.
+2. Log a Colombia Huila pour-over: ratio `1:16`, time `3:30`, `200` °F, four cups.
+3. Find it by searching “Huila”. It is also highlighted as **Just saved**.
+4. Filter history by **Espresso** and set rating to **5 cups only** to find a five-cup espresso.
+5. **Edit** the new brew, change it to five cups, then **Save changes** → **Confirm changes**.
+6. **Repeat this brew** opens the form with the recipe already filled in.
+7. **Delete** a brew from the confirmation dialog, which names the brew being deleted.
+
+## Design direction
+
+The look is warm and editorial rather than SaaS: a specialty-roaster brand crossed with a personal
+journal, with the clarity of a good productivity tool.
+
+- **Palette** (`src/styles/tokens.css`): espresso `#30221B`, roast `#68432D`, cream `#F8F5EF`,
+  oat `#E8DFD1`, sage `#45634C`, warm white `#FFFCF7`, secondary text `#68584C`, plus an accessible
+  red `#9B2C2C` for destructive actions. Caramel `#B8743F` is decorative only, and a darker
+  `--caramel-ink` is used wherever it carries text.
+- **Type:** Playfair Display (self-hosted variable font) for headings and editorial accents; DM Sans
+  for UI and body text. Headings use `clamp()` so they scale without taking over the viewport.
+- **Texture and depth:** a subtle SVG paper grain, thin warm borders, and restrained warm shadows.
+- **Wordmark:** “Cuppa” in Playfair italic next to a hand-drawn coffee-ring mark.
+- **Illustration in place of photography.** The hero still life (ceramic cup with latte art,
+  pour-over on a glass server, beans, window light), the open brew journal, the coffee-bag
+  illustrations and the empty-cup states are all hand-built SVGs. They are consistent, tiny and
+  license-free. See [Known limitations](#known-limitations) for adding real photography.
+- **Layouts:** an asymmetric hero with an arched frame and an overlapping recipe card; alternating
+  editorial feature rows instead of a card grid; a journal-style brew history (date column, recipe
+  line, cup score); a dark featured panel for Best Brew; and a featured review plus filterable cards
+  on the Tasting Board.
+- **Micro-interactions:** a steam drift, bag tilt on hover, the nav underline, the Repeat icon
+  turning on hover, and a CSS-only cup-rating hover preview. All motion is disabled under
+  `prefers-reduced-motion`.
+
+## Architecture
+
+```
+src/
+  main.jsx, App.jsx           Router + providers
+  styles/                     tokens.css (design tokens) · global.css (reset, focus, grain)
+  context/                    AuthContext · BrewsContext · ToastContext
+  services/                   authService · brewService   ← mock “API” over localStorage
+  hooks/                      useDocumentTitle · useRouteFocus · useDebouncedValue · useBrewSuggestions
+  utils/                      format · brewStats · brewQuery · validation · storage · random (+ *.test.js)
+  data/                       constants · generateBrews (deterministic 1,200-brew generator)
+  components/
+    layout/                   Layout · SiteHeader · SiteFooter · SkipLink · RequireAuth
+    ui/                       Button · Dialog · FormField · CupRating · CupScore · Pagination · EmptyState · ToastRegion · Wordmark · CupGlyph
+    brews/                    StatsSummary · BestBrew · RecentBeans · BrewFilters · BrewRow · RecipeSpecs · BrewForm · MethodPicker · dialogs
+    auth/                     AuthLayout · PasswordField · PasswordRequirements
+    illustrations/            HeroStillLife · JournalSpread · CoffeeBag · EmptyCup
+  pages/                      Home · MyBrews · NewBrew · EditBrew · Login · Register · NotFound
+  features/tastingBoard/      Self-contained module (teammate-owned in the original app):
+                              pages · components · hooks/useReviews · services/reviewService · data/seedReviews
+```
+
+- Every reusable component has its own `.jsx` file and CSS Module, and declares PropTypes.
+- **Services mirror REST calls.** `brewService`, `authService` and `reviewService` are the only
+  modules that touch storage. Each function is commented with the Express endpoint that should
+  replace it.
+- **Filter state lives in the URL** (`/brews?method=Espresso&rating=5&page=3`). Filters survive a
+  refresh and the round trip to the edit page.
+- **Only seven runtime dependencies:** React, React DOM, React Router, Lucide React, PropTypes and
+  two self-hosted font packages.
+
+## Implemented features
+
+**Global**
+
+- Sticky header with an active-route indicator, the account chip (with a demo badge) and Log out.
+- Keyboard-accessible mobile menu: `aria-expanded`, Escape to close, closes on route change and on
+  an outside click.
+- Skip link; focus moves to the page `<h1>` on client-side navigation; per-page `<title>`.
+- Toast notifications in persistent live regions (polite for success, assertive for errors). They
+  pause on hover or focus and can be dismissed.
+- Protected routes redirect to Login and return you afterwards (`?next=`, restricted to same-site
+  paths).
+
+**Homepage:** editorial hero with the required headline, copy and both calls to action; the two
+core experiences; a three-step “How Cuppa works”; a closing call to action; the footer.
+
+**My Brews dashboard**
+
+- Greeting, heading, description, and a dominant **+ Log a Brew** button in the heading area,
+  above the fold at every tested size.
+- Summary strip computed from the data: total brews, average rating, most-used method (with its
+  share), five-cup brews.
+- **Best brew** feature showing bean/roaster, origin, method, ratio, grind, time, °F, rating and
+  notes, with **Repeat this brew** and **View details**.
+- **Recently brewed:** the last four distinct coffees, each with a one-tap Repeat.
+- **Brew history:**
+  - Search by bean or roaster; filter by method and rating; sort by newest, oldest or highest
+    rated.
+  - A **More filters** disclosure with origin and date range.
+  - **Clear filters** showing how many filters are active.
+  - A debounced result count announced to screen readers.
+  - Pagination with 10 per page and a compact “Page X of Y” on mobile.
+- Row actions: **Details** (dialog), **Edit**, **Repeat**, **Delete** (confirmation dialog). Each
+  has a unique accessible name, e.g. “Edit Hearth & Kiln · Kochere, Dec 3, 2026”.
+- Empty states for a new user and for a search with no matches. A newly saved or edited brew is
+  highlighted as “Just saved”.
+- **Reset demo data**, behind a confirmation.
+
+**Log a Brew / Repeat / Edit**
+
+- Three numbered sections (Your coffee · Your recipe · Your experience), with a section index that
+  shows each section's completion.
+- Native inputs throughout:
+  - autocomplete `datalist` for bean and origin;
+  - radio tiles for method;
+  - `select` for grind;
+  - text inputs for ratio and brew time (they accept `1:16` or `16`, and `3:30` or `14:00:00`);
+  - `type=number` for **Water temperature (°F)**, with a visible °F suffix;
+  - `type=date` for the brew date, which can't be in the future.
+- Examples and placeholders change with the chosen method (espresso suggests `1:2` and `0:28`).
+- Inline validation on blur, an error summary on submit (focused, with links to each field), and
+  descriptive messages with an icon (not colour alone).
+- Accessible cup rating built on native radio inputs, also shown in text (“4 of 5 · Really good”).
+- Cancel asks before discarding unsaved changes. Saving returns to the dashboard with a success
+  toast and updated stats.
+- **Edit** is clearly marked (eyebrow and badge) and asks **“Save changes to this brew?”**
+  (Cancel / Confirm changes). Cancel or Escape returns to the form with the edits intact.
+
+**Tasting Board** (feature module)
+
+- Editorial heading, introduction and a featured five-cup review.
+- Search across coffee, roaster, origin and notes; filters for origin, roast and rating; sort;
+  “Only my reviews”; and popular-tasting-note chips (`aria-pressed`).
+- Review cards with bean, roaster, origin, roast, cup rating, tasting notes, reviewer and date,
+  plus a coffee-bag illustration whose colour comes from the roaster and origin.
+- Create, edit and delete reviews. Edit and Delete appear **only for the signed-in user's own
+  reviews**, and the same ownership check is enforced in the data hook and on the edit route.
+
+**Login and Register**
+
+- Split screen: illustration and quote on one side, form on the other. On mobile the art shrinks,
+  then disappears, so the form comes first.
+- Username, password and a show/hide toggle (`aria-pressed`); clear field and form-level errors.
+- A clearly labelled **demo account** option.
+- Register lists the **password requirements before you submit**, with live met / not-met
+  feedback in text and icon.
+- Both pages say plainly that this is mock authentication.
+
+## Usability findings → fixes
+
+| #   | Finding (original study, 3 participants)        | Fix in Cuppa 2.0                                                                                                                                                                                                                                                            |
+| --- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Password requirements were unclear              | `PasswordRequirements` sits beside the password field from the start, is linked through `aria-describedby`, and updates live (met / not met yet). After a failed submit, unmet rules turn red with an ✕ and a text description.                                             |
+| 2   | Water temperature units were unclear            | The field is labelled **“Water temperature (°F)”**, has a °F suffix and a Fahrenheit hint, and the validation messages mention °F. Every displayed temperature uses `formatTemp()` → `200°F`. The app uses Fahrenheit throughout.                                           |
+| 3   | Log a Brew was not prominent enough             | The largest, darkest button on the page, in the dashboard heading area: 56px tall and full-width on mobile. `npm run test:responsive` confirms it is above the fold from 320px to 1440px. It's also reachable from the footer, the empty state and every **Repeat** action. |
+| 4   | Editing had no confirmation                     | A native `<dialog>`: “Save changes to this brew?” with **Cancel** (focused first) and **Confirm changes**. Escape or Cancel keeps the edits in the form, and focus returns to Save. Edit mode is also labelled on the page.                                                 |
+| —   | One participant wanted more filters; two didn't | Method, rating and sort stay visible. Origin and date range sit behind a **More filters** disclosure, so nothing extra shows up for people who don't need it.                                                                                                               |
+| —   | Participants liked the cup rating               | Kept and improved: native radio inputs, arrow-key support, a hover preview and a text readout.                                                                                                                                                                              |
+
+## Accessibility
+
+Target: **WCAG 2.2 AA**. What's in place:
+
+- Landmarks: header, main and footer, plus three labelled navs (main, mobile and footer), and
+  `role="search"` on the filter forms.
+- One `<h1>` per page with a logical heading order.
+- Skip link, visible 3px focus rings (a light variant on dark surfaces), and focus moved on
+  navigation.
+- Only native controls: buttons, links, inputs, selects, radios and checkboxes. No clickable divs.
+- Labels tied to every input; errors linked with `aria-describedby` and `aria-invalid`; required
+  fields marked with an asterisk and the `required` attribute, plus a legend explaining the
+  asterisk.
+- Icon-only controls have accessible names. Repeated row actions include context in their names.
+- Dialogs use native `<dialog>` with `showModal()`. That provides the inert background and focus
+  trap; the component adds initial focus (Cancel on destructive dialogs), Escape handling and focus
+  restoration, with a fallback when the trigger has been removed.
+- Toasts and result counts are announced through live regions that exist before any message
+  appears.
+- State is never shown by colour alone: text plus icons for errors, success, the selected rating,
+  active filters and pressed chips.
+- Text contrast is AA or better on every surface; form-control borders are at least 4:1.
+- `prefers-reduced-motion` turns off every animation; layouts reflow at 320px and at 400% zoom.
+- Images and illustrations: the hero has descriptive alt text through `role="img"` and
+  `aria-label`; purely decorative art is `aria-hidden`.
+
+## Test results
+
+All results below are from the production build (`vite build` + `vite preview`), with Chrome
+158 on macOS.
+
+| Check                                            | Result                                                                    |
+| ------------------------------------------------ | ------------------------------------------------------------------------- |
+| `npm run lint` (ESLint + jsx-a11y strict)        | ✅ 0 errors, 0 warnings                                                   |
+| `npm run format:check` (Prettier)                | ✅ all files formatted                                                    |
+| `npm test` (Vitest)                              | ✅ 21 tests, 4 files                                                      |
+| `npm run build`                                  | ✅ JS 404 kB (127 kB gzip), CSS 70 kB (13 kB gzip)                        |
+| `npm run test:a11y` (axe-core, WCAG 2.2 AA + BP) | ✅ **0 violations** across 25 audits (7 routes × 2 viewports + 11 states) |
+| `npm run test:e2e` (13-step workflow)            | ✅ all steps pass, including focus checks and persistence after reload    |
+| `npm run test:responsive`                        | ✅ no horizontal overflow on 42 route × viewport combinations             |
+| `npm run test:keyboard`                          | ✅ skip link, route focus, dialogs, cup rating arrows, mobile menu        |
+| Lighthouse (mobile preset, 7 routes)             | ✅ Accessibility **100** on every route (table below)                     |
+
+**Lighthouse 13**: default mobile emulation with simulated throttling. Signed-in routes were
+audited with the demo session.
+
+| Route                   | Performance | Accessibility | Best Practices | SEO |
+| ----------------------- | ----------- | ------------- | -------------- | --- |
+| `/`                     | 98          | 100           | 100            | 100 |
+| `/brews`                | 100         | 100           | 100            | 100 |
+| `/brews/new`            | 100         | 100           | 100            | 100 |
+| `/brews/brew-1200/edit` | 100         | 100           | 100            | 100 |
+| `/tasting-board`        | 100         | 100           | 100            | 100 |
+| `/login`                | 97          | 100           | 100            | 100 |
+| `/register`             | 100         | 100           | 100            | 100 |
+
+Issues found and fixed during testing:
+
+- A toast live region used `role="status"` directly on a `<ul>` (axe `aria-allowed-role`).
+- Caramel section numerals were 3.6:1 contrast (now `--caramel-ink`, 5.6:1).
+- The global list reset was overriding component margins.
+- A filter race condition: React Router 7 applies navigations as transitions, so quick filter
+  changes read stale state. Filter state now lives in React and is mirrored to the URL.
+- Layout shift (CLS 0.78) from loading brews in an effect. They now load synchronously.
+- The missing `robots.txt`.
+
+## Deployment
+
+The output is a static site in `dist/`. Every config rewrites all paths to `index.html` so
+client-side routes such as `/brews/new` survive a refresh.
+
+| Host         | Config included           | Steps                                                                                                       |
+| ------------ | ------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Netlify      | `public/_redirects`       | New site from this repo → build `npm run build`, publish `dist`                                             |
+| Vercel       | `vercel.json`             | Import the repo; the framework preset and config are picked up automatically                                |
+| Render       | `render.yaml` (Blueprint) | **New → Blueprint** on this repo. This creates a new static site, separate from the original Cuppa service. |
+| GitHub Pages | —                         | Use HashRouter or copy `index.html` to `404.html`; set Vite `base` to `/test_cuppa2.0/`                     |
+| Any static   | —                         | `npm run build` and upload `dist/` with an SPA fallback to `index.html`                                     |
+
+No environment variables or secrets are needed. CI (`.github/workflows/ci.yml`) runs lint, the
+format check, unit tests and the build on every push and pull request.
+
+## Screenshots
+
+Desktop (1440px) and mobile (390px) full-page captures of every major page are in
+[`docs/screenshots/`](docs/screenshots). Regenerate them with `npm run screenshots`.
+
+| Page          | Desktop                                                             | Mobile                                                            |
+| ------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Home          | [home-desktop](docs/screenshots/home-desktop.png)                   | [home-mobile](docs/screenshots/home-mobile.png)                   |
+| My Brews      | [my-brews-desktop](docs/screenshots/my-brews-desktop.png)           | [my-brews-mobile](docs/screenshots/my-brews-mobile.png)           |
+| Log a Brew    | [log-brew-desktop](docs/screenshots/log-brew-desktop.png)           | [log-brew-mobile](docs/screenshots/log-brew-mobile.png)           |
+| Edit Brew     | [edit-brew-desktop](docs/screenshots/edit-brew-desktop.png)         | [edit-brew-mobile](docs/screenshots/edit-brew-mobile.png)         |
+| Tasting Board | [tasting-board-desktop](docs/screenshots/tasting-board-desktop.png) | [tasting-board-mobile](docs/screenshots/tasting-board-mobile.png) |
+| Login         | [login-desktop](docs/screenshots/login-desktop.png)                 | [login-mobile](docs/screenshots/login-mobile.png)                 |
+| Register      | [register-desktop](docs/screenshots/register-desktop.png)           | [register-mobile](docs/screenshots/register-mobile.png)           |
+
+## Mock functionality to connect to the backend
+
+| Prototype (mock)                                                                | Replace with (original Express + MongoDB app)                                                                                                                 |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `services/authService.js`: users and session in localStorage, unsalted SHA-256  | Real register/login/logout endpoints, server-side hashing (e.g. bcrypt), session cookie or token. **Not production-ready.**                                   |
+| Password rule: at least 6 characters (plus “no spaces” and “not your username”) | **Check the backend's actual validation rules** and align `utils/validation.js`.                                                                              |
+| `services/brewService.js`: `loadBrews` / `saveBrews` / `buildBrew`              | `GET/POST /api/brews`, `PUT/DELETE /api/brews/:id`, scoped to the signed-in user                                                                              |
+| `BrewsContext`: client-side filter, sort, paginate and stats over all brews     | Server-side query params (`q`, `method`, `rating`, `origin`, `range`, `sort`, `page`) and a stats endpoint, or keep the client version if datasets stay small |
+| Brew fields: `ratio` as a number (16 = 1:16), `brewTimeSec`, `tempF`            | **Check the existing Mongo schema**: field names, ratio format, seconds vs. a string, and **whether temperature is stored in °F or °C**                       |
+| `data/generateBrews.js`: 1,200 synthetic brews for the demo user                | Remove, or turn into a database seed script                                                                                                                   |
+| `features/tastingBoard/services/reviewService.js`, `seedReviews.js`             | `GET/POST /api/reviews`, `PUT/DELETE /api/reviews/:id`, with ownership enforced on the server                                                                 |
+| Review ownership checked on the client (`useReviews`, `ReviewEditorPage`)       | Must be enforced by the API; keep the UI checks for UX only                                                                                                   |
+| `RequireAuth`: reads the local session                                          | Check the session with the server, and handle expiry and 401s                                                                                                 |
+| **Reset demo data**                                                             | Remove                                                                                                                                                        |
+
+## Known limitations
+
+- **Mock authentication.** Accounts live in one browser's localStorage. It isn't secure and must
+  not be used with real passwords.
+- **Illustrations instead of photography.** The brief asked for premium coffee photography. I used
+  hand-built SVG illustrations so the prototype has no licensing questions and no external
+  requests. To add photos, place licensed images in `public/images/`, then swap `HeroStillLife` in
+  `Home.jsx` and `AuthLayout.jsx` for `<img>` with meaningful `alt` text.
+- **Data is per browser.** Brews and reviews don't sync between devices. Clearing site data resets
+  everything.
+- **Optional enhancements not built:** dark theme, brew activity chart, favourite recipes and
+  method illustrations. Each would add contrast testing and complexity without serving the core
+  workflow yet.
+- **Testing scope.** Accessibility was tested with axe-core, Lighthouse and scripted keyboard
+  checks in Chrome. It has **not** been tested with screen readers (VoiceOver, NVDA) or in
+  Safari/Firefox. Do a manual screen-reader pass before claiming full WCAG 2.2 AA conformance.
+- Date inputs use the browser's locale format (e.g. `12/11/2026` in en-US).
+- The 1,200-brew demo journal (~350 kB) is generated on first demo login and kept in localStorage.
+  That's fine for a demo, but it isn't how real data should load.
+
+## License
+
+[MIT](LICENSE)

@@ -1,0 +1,101 @@
+.specs {
+  margin: 0;
+}
+
+.spec dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* Inline: compact chips in a history row */
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+
+.inline .spec {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.inline dt {
+  display: inline-flex;
+  color: var(--roast);
+}
+
+.inline dd {
+  font-weight: 600;
+}
+
+/* Grid: labelled cells in the details dialog */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-border);
+  overflow: hidden;
+}
+
+.grid .spec {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+}
+
+.grid dt,
+.feature dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.grid dd {
+  margin-top: var(--space-1);
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+/* Feature: on the dark Best Brew panel */
+.feature {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  padding: var(--space-5) 0;
+  border-block: 1px solid rgb(248 245 239 / 0.2);
+}
+
+.feature dt {
+  color: #e3d6c6;
+}
+
+.feature .icon {
+  color: var(--crema);
+}
+
+.feature dd {
+  margin-top: var(--space-1);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--cream);
+}
+
+@media (max-width: 40rem) {
+  .feature {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

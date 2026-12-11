@@ -1,0 +1,33 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: var(--space-6) var(--gutter) var(--space-16);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--sage);
+  color: #fff;
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+}
+
+.badge svg {
+  width: 14px;
+  height: 14px;
+}
+
+.editBadge {
+  background: var(--roast);
+}
+
+.dialogNote {
+  color: var(--color-text-muted);
+}
