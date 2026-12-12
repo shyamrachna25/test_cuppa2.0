@@ -1,6 +1,10 @@
 import { Link } from 'react-router-dom';
+import { useMemo } from 'react';
 import {
   ArrowRight,
+  BookOpenText,
+  Coffee,
+  MessagesSquare,
   NotebookPen,
   Star,
   Repeat2,
@@ -16,6 +20,9 @@ import JournalSpread from '../components/illustrations/JournalSpread.jsx';
 import CoffeeBag from '../components/illustrations/CoffeeBag.jsx';
 import useDocumentTitle from '../hooks/useDocumentTitle.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useBrews } from '../context/BrewsContext.jsx';
+import { pickBestBrew } from '../utils/brewStats.js';
+import { capitalize } from '../utils/format.js';
 import styles from './Home.module.css';
 
 const STEPS = [
@@ -45,6 +52,8 @@ const BAGS = [
 export default function Home() {
   useDocumentTitle('');
   const { user } = useAuth();
+  const { brews } = useBrews();
+  const best = useMemo(() => (user ? pickBestBrew(brews) : null), [user, brews]);
   const journalHref = user ? '/brews' : '/register';
 
   return (
@@ -53,16 +62,16 @@ export default function Home() {
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}>A brew journal &amp; tasting board</p>
           <h1 id="hero-title" className={styles.title}>
-            Life begins with a <em>better cup.</em>
+            <span className={styles.titleLead}>Brew it. Rate it.</span> <em>Find your next bag.</em>
           </h1>
           <p className={styles.lede}>
-            Remember your best brews. Discover exceptional beans. Make every cup count.
+            Cuppa is where your own brew log meets everyone else’s honest reviews.
           </p>
           <div className={styles.actions}>
             <Button to={journalHref} size="lg" icon={ArrowRight} iconPosition="end">
               Start your brew journal
             </Button>
-            <Button to="/tasting-board" size="lg" variant="secondary">
+            <Button to="/tastings" size="lg" variant="secondary">
               Explore the tasting board
             </Button>
           </div>
@@ -86,7 +95,7 @@ export default function Home() {
           <div className={styles.floatCard} aria-hidden="true">
             <p className={styles.floatEyebrow}>Best brew this week</p>
             <p className={styles.floatTitle}>Copperline · Pink Bourbon</p>
-            <p className={styles.floatMeta}>Colombia, Huila · Pour-over</p>
+            <p className={styles.floatMeta}>Colombia, Huila · Pour Over</p>
             <dl className={styles.floatRecipe}>
               <div>
                 <dt>Ratio</dt>
@@ -105,6 +114,71 @@ export default function Home() {
           </div>
           <figcaption className={styles.caption}>No. 01 — The morning pour</figcaption>
         </figure>
+      </section>
+
+      <section className={styles.doors} aria-labelledby="doors-title">
+        <h2 id="doors-title" className="visually-hidden">
+          Get started
+        </h2>
+        <div className={styles.welcome}>
+          {user && best ? (
+            <>
+              <p>
+                Welcome back, {capitalize(user.username)}. Your best brew so far is{' '}
+                <strong>{best.bean}</strong>, brewed with {best.method}.
+              </p>
+              <CupScore rating={best.rating} size="sm" />
+              <Button to={`/brews/new?repeat=${best.id}`} size="sm" icon={Repeat2}>
+                Repeat it
+              </Button>
+            </>
+          ) : user ? (
+            <>
+              <p>
+                Welcome, {capitalize(user.username)}. Log your first brew to start your journal.
+              </p>
+              <Button to="/brews/new" size="sm">
+                Log a Brew
+              </Button>
+            </>
+          ) : (
+            <>
+              <p>Log in or create an account to start tracking your own brews.</p>
+              <div className={styles.welcomeActions}>
+                <Button to="/login" size="sm" variant="secondary">
+                  Log in
+                </Button>
+                <Button to="/register" size="sm">
+                  Register
+                </Button>
+              </div>
+            </>
+          )}
+        </div>
+        <div className={styles.doorGrid}>
+          <article className={`${styles.door} ${styles.doorBrews}`}>
+            <Coffee aria-hidden="true" className={styles.doorIcon} />
+            <h3 className={styles.doorTitle}>My Brews</h3>
+            <p>
+              A private log of every cup you’ve made: method, ratio, rating and tasting notes, all
+              in one place.
+            </p>
+            <Button to={journalHref} icon={BookOpenText} className={styles.doorButton}>
+              Open my log
+            </Button>
+          </article>
+          <article className={`${styles.door} ${styles.doorTastings}`}>
+            <MessagesSquare aria-hidden="true" className={styles.doorIcon} />
+            <h3 className={styles.doorTitle}>Tasting Board</h3>
+            <p>
+              Browse what other home brewers think of the beans they’ve tried, before you buy your
+              next bag.
+            </p>
+            <Button to="/tastings" icon={Compass} className={styles.doorButton}>
+              Browse reviews
+            </Button>
+          </article>
+        </div>
       </section>
 
       <section className={styles.features} aria-labelledby="features-title">
@@ -161,7 +235,7 @@ export default function Home() {
               <li>Search by coffee, roaster or tasting note</li>
               <li>Share your own finds with other brewers</li>
             </ul>
-            <Link to="/tasting-board" className={styles.textLink}>
+            <Link to="/tastings" className={styles.textLink}>
               Browse the Tasting Board <Compass aria-hidden="true" />
             </Link>
           </div>

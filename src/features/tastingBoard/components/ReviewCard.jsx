@@ -3,11 +3,11 @@ import { Link } from 'react-router-dom';
 import { MapPin, Pencil, Trash2, UserRound } from 'lucide-react';
 import CupScore from '../../../components/ui/CupScore.jsx';
 import CoffeeBag from '../../../components/illustrations/CoffeeBag.jsx';
-import { formatDate } from '../../../utils/format.js';
+import { formatDate, formatRelativeDate } from '../../../utils/format.js';
 import { reviewShape } from '../reviewShape.js';
 import styles from './ReviewCard.module.css';
 
-export default function ReviewCard({ review, isOwner, onDelete, featured = false }) {
+export default function ReviewCard({ review, isOwner, onDelete, average, featured = false }) {
   const country = review.origin.split(',')[0];
   const headingId = `${review.id}-title`;
   const Heading = featured ? 'h2' : 'h3';
@@ -46,19 +46,31 @@ export default function ReviewCard({ review, isOwner, onDelete, featured = false
           ))}
         </ul>
         <p className={styles.text}>{review.body}</p>
+        {average && (
+          <p className={styles.average}>
+            <span className={styles.averageValue}>{average.average.toFixed(1)}</span>
+            <span>
+              Average from {average.count} {average.count === 1 ? 'review' : 'reviews'}
+              <span className="visually-hidden">
+                {' '}
+                of {review.coffee} by {review.roaster}
+              </span>
+            </span>
+          </p>
+        )}
         <footer className={styles.footer}>
           <p className={styles.byline}>
             <UserRound aria-hidden="true" />
             <span>
-              <span className="visually-hidden">Reviewed by </span>
-              {review.authorName}
+              Reviewed by {review.authorName},{' '}
+              <time dateTime={review.date} title={formatDate(review.date, { dateStyle: 'full' })}>
+                {formatRelativeDate(review.date).toLowerCase()}
+              </time>
             </span>
-            <span aria-hidden="true">·</span>
-            <time dateTime={review.date}>{formatDate(review.date)}</time>
           </p>
           {isOwner && (
             <div className={styles.actions}>
-              <Link to={`/tasting-board/${review.id}/edit`} className={styles.action}>
+              <Link to={`/tastings/${review.id}/edit`} className={styles.action}>
                 <Pencil aria-hidden="true" /> Edit
                 <span className="visually-hidden"> your review of {review.coffee}</span>
               </Link>
@@ -82,5 +94,6 @@ ReviewCard.propTypes = {
   review: reviewShape.isRequired,
   isOwner: PropTypes.bool.isRequired,
   onDelete: PropTypes.func.isRequired,
+  average: PropTypes.shape({ average: PropTypes.number, count: PropTypes.number }),
   featured: PropTypes.bool,
 };

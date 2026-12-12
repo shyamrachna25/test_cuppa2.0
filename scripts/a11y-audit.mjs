@@ -31,6 +31,18 @@ const STATES = [
         .click(),
   },
   {
+    name: 'my-brews: list view',
+    path: '/brews',
+    auth: true,
+    act: (p) => p.getByRole('button', { name: 'List', exact: true }).click(),
+  },
+  {
+    name: 'tasting-board: roaster filter',
+    path: '/tastings',
+    auth: false,
+    act: (p) => p.getByRole('combobox', { name: 'Roaster' }).selectOption({ index: 1 }),
+  },
+  {
     name: 'my-brews: no results',
     path: '/brews?q=zzzz-no-match',
     auth: true,
@@ -66,7 +78,7 @@ const STATES = [
   },
   {
     name: 'tasting-board: delete dialog',
-    path: '/tasting-board',
+    path: '/tastings',
     auth: true,
     act: (p) =>
       p
@@ -76,7 +88,7 @@ const STATES = [
   },
   {
     name: 'review editor',
-    path: '/tasting-board/new',
+    path: '/tastings/new',
     auth: true,
     act: (p) => p.getByRole('button', { name: 'Publish review' }).click(),
   },
@@ -108,10 +120,10 @@ async function audit(label, viewportName, path, auth, act) {
   if (auth === 'new') {
     await context.addInitScript(() => {
       localStorage.setItem(
-        'cuppa:v1:session',
+        'cuppa:v2:session',
         JSON.stringify({ id: 'user-new', username: 'newbie' }),
       );
-      localStorage.setItem('cuppa:v1:brews:user-new', '[]');
+      localStorage.setItem('cuppa:v2:brews:user-new', '[]');
     });
   }
   const page = await context.newPage();

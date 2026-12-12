@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import PropTypes from 'prop-types';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, LockKeyhole } from 'lucide-react';
 import FormField from '../ui/FormField.jsx';
 import styles from './PasswordField.module.css';
 
@@ -18,7 +18,7 @@ export default function PasswordField({
 }) {
   const [visible, setVisible] = useState(false);
   return (
-    <FormField id={id} label={label} error={error} hint={hint} required>
+    <FormField id={id} label={label} error={error} hint={hint} required icon={LockKeyhole}>
       {(field) => (
         <div className={styles.wrap}>
           <input

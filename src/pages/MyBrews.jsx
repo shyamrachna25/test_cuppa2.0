@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Plus, RotateCcw, SearchX } from 'lucide-react';
+import { LayoutGrid, List, Plus, RotateCcw, SearchX } from 'lucide-react';
 import Button from '../components/ui/Button.jsx';
 import Dialog from '../components/ui/Dialog.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
@@ -11,6 +11,7 @@ import BestBrew from '../components/brews/BestBrew.jsx';
 import RecentBeans from '../components/brews/RecentBeans.jsx';
 import BrewFilters from '../components/brews/BrewFilters.jsx';
 import BrewRow from '../components/brews/BrewRow.jsx';
+import BrewCard from '../components/brews/BrewCard.jsx';
 import BrewDetailsDialog from '../components/brews/BrewDetailsDialog.jsx';
 import DeleteBrewDialog from '../components/brews/DeleteBrewDialog.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -30,6 +31,7 @@ import {
 } from '../utils/brewQuery.js';
 import { capitalize, greetingFor, pluralize } from '../utils/format.js';
 import { PAGE_SIZE } from '../data/constants.js';
+import { readJSON, writeJSON } from '../utils/storage.js';
 import styles from './MyBrews.module.css';
 
 export default function MyBrews() {
@@ -52,6 +54,14 @@ export default function MyBrews() {
   const [viewing, setViewing] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [resetOpen, setResetOpen] = useState(false);
+  // Cards (the original Cuppa layout) or the compact V1 list; remembered per browser.
+  const [view, setView] = useState(() =>
+    readJSON('brewView', 'cards') === 'list' ? 'list' : 'cards',
+  );
+  const chooseView = (next) => {
+    setView(next);
+    writeJSON('brewView', next);
+  };
   const historyHeadingRef = useRef(null);
   const resetButtonRef = useRef(null);
 
@@ -120,6 +130,7 @@ export default function MyBrews() {
     notify({ tone: 'info', message: 'Demo journal restored to its original 1,200 brews.' });
   };
 
+  const BrewItem = view === 'cards' ? BrewCard : BrewRow;
   const name = capitalize(user.username);
   const isEmpty = ready && brews.length === 0;
 
@@ -181,9 +192,29 @@ export default function MyBrews() {
               >
                 Brew history
               </h2>
-              <p className={styles.count} aria-hidden="true">
-                {countText}
-              </p>
+              <div className={styles.historyTools}>
+                <p className={styles.count} aria-hidden="true">
+                  {countText}
+                </p>
+                <div className={styles.viewToggle} role="group" aria-label="Show brews as">
+                  <button
+                    type="button"
+                    aria-pressed={view === 'cards'}
+                    onClick={() => chooseView('cards')}
+                  >
+                    <LayoutGrid aria-hidden="true" />
+                    Cards
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={view === 'list'}
+                    onClick={() => chooseView('list')}
+                  >
+                    <List aria-hidden="true" />
+                    List
+                  </button>
+                </div>
+              </div>
               <p className="visually-hidden" role="status" aria-live="polite">
                 {announced}
               </p>
@@ -198,13 +229,13 @@ export default function MyBrews() {
 
             {items.length > 0 ? (
               <ol
-                className={styles.list}
+                className={view === 'cards' ? styles.grid : styles.list}
                 role="list"
                 aria-label={`Brews, page ${page} of ${pageCount}`}
               >
                 {items.map((brew) => (
                   <li key={brew.id}>
-                    <BrewRow
+                    <BrewItem
                       brew={brew}
                       highlighted={brew.id === highlightId}
                       onView={(b) => setViewing(b)}

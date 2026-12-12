@@ -46,7 +46,16 @@ const Button = forwardRef(function Button(
 });
 
 Button.propTypes = {
-  variant: PropTypes.oneOf(['primary', 'secondary', 'ghost', 'danger', 'success', 'light']),
+  variant: PropTypes.oneOf([
+    'primary',
+    'secondary',
+    'ghost',
+    'danger',
+    'success',
+    'light',
+    'dark',
+    'onDark',
+  ]),
   size: PropTypes.oneOf(['sm', 'md', 'lg']),
   to: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
   icon: PropTypes.elementType,

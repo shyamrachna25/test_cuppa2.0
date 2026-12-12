@@ -39,7 +39,7 @@ await page.getByRole('link', { name: 'Log a Brew' }).first().click();
 await page.waitForURL('**/brews/new');
 await page.getByRole('combobox', { name: 'Bean or roaster' }).fill(BEAN);
 await page.getByRole('combobox', { name: 'Origin' }).fill('Colombia, Huila');
-await page.getByRole('radio', { name: 'Pour-over' }).check();
+await page.getByRole('radio', { name: 'Pour Over' }).check();
 await page.getByRole('combobox', { name: 'Grind size' }).selectOption('Medium-fine');
 await page.getByRole('textbox', { name: 'Coffee-to-water ratio' }).fill('1:16');
 await page.getByRole('textbox', { name: 'Brew time' }).fill('3:30');
@@ -139,7 +139,10 @@ assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Can
 await del.getByRole('button', { name: 'Delete brew' }).click();
 await page.getByText(/Deleted “/).waitFor();
 assert.equal(await total(), '1,201');
-assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Brew history');
+// Focus moves on the next animation frame, so wait for it rather than racing it.
+await page.waitForFunction(() => document.activeElement?.textContent === 'Brew history', null, {
+  timeout: 2000,
+});
 step(13, `Deleted “${targetName}” via the confirmation dialog — focus moved to Brew history`);
 
 // Persistence: reload and confirm data survived.

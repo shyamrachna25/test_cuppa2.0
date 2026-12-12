@@ -96,8 +96,8 @@ const ORIGINS = [
 
 /* Recipe envelopes per method, so generated parameters are realistic. */
 const METHOD_PROFILES = {
-  'Pour-over': {
-    weight: 30,
+  'Pour Over': {
+    weight: 40,
     grinds: ['Medium-fine', 'Medium'],
     ratio: [15, 17],
     time: [165, 225],
@@ -125,14 +125,8 @@ const METHOD_PROFILES = {
     time: [240, 300],
     temp: [195, 205],
   },
-  Chemex: {
-    weight: 10,
-    grinds: ['Medium-coarse', 'Medium'],
-    ratio: [15, 17],
-    time: [225, 285],
-    temp: [198, 205],
-  },
-  'Moka Pot': { weight: 8, grinds: ['Fine'], ratio: [7, 10], time: [240, 330], temp: [200, 212] },
+  // Moka pot, siphon and the like
+  Other: { weight: 8, grinds: ['Fine'], ratio: [7, 10], time: [240, 330], temp: [200, 212] },
   'Cold Brew': {
     weight: 7,
     grinds: ['Coarse', 'Extra coarse'],

@@ -1,30 +1,42 @@
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.5rem;
   line-height: 1;
 }
 
 .mark {
-  width: 1.9rem;
-  height: 1.9rem;
+  width: 1.7rem;
+  height: 1.7rem;
+  overflow: visible;
 }
 
-.bean {
+.cup {
   fill: var(--caramel);
+}
+
+.line {
+  stroke: var(--caramel);
+}
+
+.steam {
+  animation: rise 2.8s ease-in-out infinite;
+}
+
+.steamLate {
+  animation-delay: 1.1s;
 }
 
 .text {
   font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 700;
-  font-size: 1.7rem;
-  letter-spacing: -0.02em;
+  font-weight: 800;
+  font-size: 1.65rem;
+  letter-spacing: -0.01em;
 }
 
 .lg .mark {
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.3rem;
+  height: 2.3rem;
 }
 
 .lg .text {
@@ -37,4 +49,22 @@
 
 .light {
   color: var(--cream);
+}
+
+@keyframes rise {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(1px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steam {
+    animation: none;
+  }
 }

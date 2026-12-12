@@ -4,7 +4,7 @@ import { passwordRequirements, validateBrew, validateUsername } from './validati
 const valid = {
   bean: 'Copperline · Pink Bourbon',
   origin: 'Colombia, Huila',
-  method: 'Pour-over',
+  method: 'Pour Over',
   grind: 'Medium-fine',
   ratio: '1:16',
   brewTime: '3:30',

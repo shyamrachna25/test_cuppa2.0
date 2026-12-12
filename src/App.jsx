@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { BrewsProvider } from './context/BrewsContext.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
@@ -45,9 +45,9 @@ export default function App() {
                   </RequireAuth>
                 }
               />
-              <Route path="tasting-board" element={<TastingBoardPage />} />
+              <Route path="tastings" element={<TastingBoardPage />} />
               <Route
-                path="tasting-board/new"
+                path="tastings/new"
                 element={
                   <RequireAuth>
                     <ReviewEditorPage />
@@ -55,13 +55,15 @@ export default function App() {
                 }
               />
               <Route
-                path="tasting-board/:id/edit"
+                path="tastings/:id/edit"
                 element={
                   <RequireAuth>
                     <ReviewEditorPage />
                   </RequireAuth>
                 }
               />
+              {/* V1 address, kept so old links still work */}
+              <Route path="tasting-board/*" element={<Navigate to="/tastings" replace />} />
               <Route path="login" element={<Login />} />
               <Route path="register" element={<Register />} />
               <Route path="*" element={<NotFound />} />

@@ -30,7 +30,7 @@ export default function JournalSpread({ className }) {
       </text>
       <g fontFamily="sans-serif" fontSize="12.5" fill="#68584C">
         <text x="46" y="118">
-          Pour-over · medium-fine
+          Pour Over · medium-fine
         </text>
         <text x="46" y="146">
           Ratio 1:16 · 22g / 352g

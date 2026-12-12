@@ -21,12 +21,17 @@
   --sage-100: #e3ebe1;
   --ink-2: #68584c; /* secondary text, 6.2:1 on cream */
   --ink-3: #75655a; /* tertiary text, 5.0:1 on cream */
+  --cherry: #8a3324; /* the original Cuppa accent, 7.5:1 on cream */
+  --cherry-700: #6f281c;
+  --cherry-100: #f5e3df;
+  --slate: #4a6670; /* Cold Brew */
+  --caramel-light: #e8b47a; /* caramel for text on espresso, 9.3:1 */
   --danger: #9b2c2c;
   --danger-700: #7f2121;
   --danger-100: #f7e4e1;
 
   /* Semantic colours */
-  --color-bg: var(--cream);
+  --color-bg: #f4ede2; /* the original oat, lifted slightly */
   --color-surface: var(--warm-white);
   --color-surface-sunk: var(--oat-200);
   --color-text: var(--espresso);
@@ -34,9 +39,14 @@
   --color-text-subtle: var(--ink-3);
   --color-border: #ddd2c2; /* decorative dividers */
   --color-border-strong: #8a7a6b; /* form controls, 4:1 on warm white */
-  --color-primary: var(--espresso);
-  --color-primary-hover: var(--roast);
-  --color-on-primary: var(--cream);
+  --color-primary: linear-gradient(
+    180deg,
+    #c98a4b,
+    var(--caramel)
+  ); /* espresso text: 4.65:1 at worst */
+  --color-primary-hover: linear-gradient(180deg, #d59a5c, #c47f47);
+  --color-on-primary: var(--espresso-900);
+  --color-accent: var(--cherry);
   --color-success: var(--sage);
   --color-danger: var(--danger);
   --color-focus: #1f5f8b;
@@ -79,6 +89,7 @@
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 14px;
+  --radius-button: 10px;
   --radius-pill: 999px;
 
   /* Elevation — restrained, warm */
@@ -91,6 +102,11 @@
   --container-narrow: 46rem;
   --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
   --header-height: 4.5rem;
+
+  /* The original Cuppa page patterns, used behind content */
+  --pattern-beans: url('/patterns/beans.svg');
+  --pattern-cups: url('/patterns/cups.svg');
+  --pattern-brewers: url('/patterns/brewers.svg');
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);

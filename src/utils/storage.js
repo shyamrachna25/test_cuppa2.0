@@ -2,7 +2,7 @@
  * Namespaced localStorage wrapper. Fails soft (private mode, quota) so the UI
  * never crashes because of storage.
  */
-const PREFIX = 'cuppa:v1:';
+const PREFIX = 'cuppa:v2:'; // v2: original Cuppa method list
 
 export function readJSON(key, fallback) {
   try {

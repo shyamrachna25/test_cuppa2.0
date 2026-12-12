@@ -1,14 +1,28 @@
 /** Shared vocabulary for brews. Mirrors the option lists the Express API should accept. */
 
+/** The six methods from the original Cuppa brew log. */
 export const BREW_METHODS = [
-  'Pour-over',
+  'Pour Over',
+  'French Press',
   'Espresso',
   'AeroPress',
-  'French Press',
-  'Chemex',
-  'Moka Pot',
   'Cold Brew',
+  'Other',
 ];
+
+/**
+ * The original Cuppa method colours. Decorative only (card stripes and dots):
+ * method names are always written out in text beside them.
+ * Cold Brew is a cool slate so it stands apart from the hot methods.
+ */
+export const METHOD_COLORS = {
+  'Pour Over': '#b8793b',
+  'French Press': '#6b4226',
+  Espresso: '#2b1b12',
+  AeroPress: '#8a3324',
+  'Cold Brew': '#4a6670',
+  Other: '#8c8275',
+};
 
 export const GRIND_SIZES = [
   'Extra fine',
@@ -49,7 +63,7 @@ export const DATE_FILTERS = [
   { value: '365', label: 'Last 12 months' },
 ];
 
-export const PAGE_SIZE = 10;
+export const PAGE_SIZE = 12; // fills the three-column card grid
 
 /** Fixed "today" for deterministic demo data. Real dates are used for new entries. */
 export const DEMO_ANCHOR_DATE = '2026-12-10';

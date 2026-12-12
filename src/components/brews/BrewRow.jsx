@@ -3,7 +3,9 @@ import { Link, useLocation } from 'react-router-dom';
 import { Eye, Pencil, Repeat2, Trash2, Sparkles } from 'lucide-react';
 import CupScore from '../ui/CupScore.jsx';
 import RecipeSpecs from './RecipeSpecs.jsx';
+import MethodTag from './MethodTag.jsx';
 import { brewShape } from './brewShape.js';
+import { METHOD_COLORS } from '../../data/constants.js';
 import { formatDate, formatDateParts } from '../../utils/format.js';
 import styles from './BrewRow.module.css';
 
@@ -16,6 +18,7 @@ export default function BrewRow({ brew, highlighted = false, onView, onDelete })
   return (
     <article
       className={`${styles.row} ${highlighted ? styles.highlighted : ''}`}
+      style={{ '--method': METHOD_COLORS[brew.method] ?? METHOD_COLORS.Other }}
       aria-labelledby={`${brew.id}-title`}
     >
       <p className={styles.date}>
@@ -43,7 +46,8 @@ export default function BrewRow({ brew, highlighted = false, onView, onDelete })
           {brew.bean}
         </h3>
         <p className={styles.meta}>
-          {brew.origin} <span aria-hidden="true">·</span> <strong>{brew.method}</strong>
+          <MethodTag method={brew.method} />
+          {brew.origin && <span>{brew.origin}</span>}
         </p>
         <RecipeSpecs brew={brew} />
         {brew.notes && <p className={styles.notes}>{brew.notes}</p>}

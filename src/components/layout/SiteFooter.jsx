@@ -27,7 +27,7 @@ export default function SiteFooter() {
                 <Link to="/brews/new">Log a Brew</Link>
               </li>
               <li>
-                <Link to="/tasting-board">Tasting Board</Link>
+                <Link to="/tastings">Tasting Board</Link>
               </li>
             </ul>
           </div>
@@ -35,7 +35,7 @@ export default function SiteFooter() {
             <h2 className={styles.heading}>Account</h2>
             <ul role="list">
               <li>
-                <Link to="/login">Login</Link>
+                <Link to="/login">Log in</Link>
               </li>
               <li>
                 <Link to="/register">Create an account</Link>

@@ -12,11 +12,13 @@ import { pluralize } from '../../../utils/format.js';
 import useReviews from '../hooks/useReviews.js';
 import ReviewCard from '../components/ReviewCard.jsx';
 import ReviewFilters from '../components/ReviewFilters.jsx';
+import { averagesByCoffee, coffeeKey } from '../utils/coffeeAverages.js';
 import styles from './TastingBoardPage.module.css';
 
 const PAGE_SIZE = 9;
 const DEFAULT_FILTERS = {
   q: '',
+  roaster: '',
   origin: '',
   roast: '',
   rating: '',
@@ -40,6 +42,9 @@ export default function TastingBoardPage() {
     () => [...new Set(reviews.map((r) => r.origin.split(',')[0].trim()))].sort(),
     [reviews],
   );
+  const roasters = useMemo(() => [...new Set(reviews.map((r) => r.roaster))].sort(), [reviews]);
+  // Recomputed from every review, so averages update as soon as one is posted, edited or deleted.
+  const averages = useMemo(() => averagesByCoffee(reviews), [reviews]);
   const popularNotes = useMemo(() => {
     const counts = new Map();
     reviews.forEach((r) => r.notes.forEach((n) => counts.set(n, (counts.get(n) ?? 0) + 1)));
@@ -65,6 +70,7 @@ export default function TastingBoardPage() {
         ![r.coffee, r.roaster, r.origin, ...r.notes].some((s) => s.toLowerCase().includes(q))
       )
         return false;
+      if (filters.roaster && r.roaster !== filters.roaster) return false;
       if (filters.origin && r.origin.split(',')[0].trim() !== filters.origin) return false;
       if (filters.roast && r.roastLevel !== filters.roast) return false;
       if (
@@ -90,9 +96,12 @@ export default function TastingBoardPage() {
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const current = Math.min(page, pageCount);
   const items = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
-  const countText = filtered.length
-    ? `${pluralize(filtered.length, 'review')}`
-    : 'No reviews match';
+  // Like the original board: the total, plus how many match while a search or filter is on.
+  const countText = !filtered.length
+    ? 'No reviews match'
+    : isFiltering
+      ? `${filtered.length.toLocaleString('en-US')} of ${pluralize(reviews.length, 'review')} match`
+      : pluralize(reviews.length, 'review');
   const announced = useDebouncedValue(countText, 700);
 
   const updateFilters = (patch) => {
@@ -114,7 +123,7 @@ export default function TastingBoardPage() {
     setDeleting(null);
   };
 
-  const writeHref = user ? '/tasting-board/new' : '/login?next=%2Ftasting-board%2Fnew';
+  const writeHref = user ? '/tastings/new' : '/login?next=%2Ftastings%2Fnew';
 
   return (
     <div className={styles.page}>
@@ -138,12 +147,19 @@ export default function TastingBoardPage() {
       </header>
 
       {featured && !isFiltering && (
-        <ReviewCard review={featured} isOwner={isOwner(featured)} onDelete={setDeleting} featured />
+        <ReviewCard
+          review={featured}
+          isOwner={isOwner(featured)}
+          onDelete={setDeleting}
+          average={averages.get(coffeeKey(featured))}
+          featured
+        />
       )}
 
       <ReviewFilters
         filters={filters}
         origins={origins}
+        roasters={roasters}
         popularNotes={popularNotes}
         onChange={updateFilters}
         onClear={() => updateFilters(DEFAULT_FILTERS)}
@@ -166,7 +182,12 @@ export default function TastingBoardPage() {
           <ul className={styles.grid} role="list">
             {items.map((review) => (
               <li key={review.id}>
-                <ReviewCard review={review} isOwner={isOwner(review)} onDelete={setDeleting} />
+                <ReviewCard
+                  review={review}
+                  isOwner={isOwner(review)}
+                  onDelete={setDeleting}
+                  average={averages.get(coffeeKey(review))}
+                />
               </li>
             ))}
           </ul>

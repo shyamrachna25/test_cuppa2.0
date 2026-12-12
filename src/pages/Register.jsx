@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, UserPlus } from 'lucide-react';
+import { AlertTriangle, UserPlus, UserRound } from 'lucide-react';
 import AuthLayout from '../components/auth/AuthLayout.jsx';
 import PasswordField from '../components/auth/PasswordField.jsx';
 import PasswordRequirements from '../components/auth/PasswordRequirements.jsx';
@@ -94,6 +94,7 @@ export default function Register() {
         <FormField
           label="Username"
           hint="3–20 letters, numbers, dots, dashes or underscores."
+          icon={UserRound}
           required
           error={usernameError || undefined}
         >

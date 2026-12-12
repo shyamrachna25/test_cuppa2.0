@@ -7,6 +7,7 @@ import styles from './ReviewFilters.module.css';
 export default function ReviewFilters({
   filters,
   origins,
+  roasters,
   popularNotes,
   onChange,
   onClear,
@@ -15,7 +16,8 @@ export default function ReviewFilters({
   const id = useId();
   const set = (key) => (e) =>
     onChange({ [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
-  const active = ['q', 'origin', 'roast', 'rating', 'note'].some((k) => filters[k]) || filters.mine;
+  const active =
+    ['q', 'roaster', 'origin', 'roast', 'rating', 'note'].some((k) => filters[k]) || filters.mine;
 
   return (
     <div className={styles.wrap}>
@@ -41,6 +43,22 @@ export default function ReviewFilters({
               autoComplete="off"
             />
           </div>
+        </div>
+        <div className={styles.field}>
+          <label htmlFor={`${id}-roaster`} className={styles.label}>
+            Roaster
+          </label>
+          <select
+            id={`${id}-roaster`}
+            className={styles.control}
+            value={filters.roaster}
+            onChange={set('roaster')}
+          >
+            <option value="">All roasters</option>
+            {roasters.map((r) => (
+              <option key={r}>{r}</option>
+            ))}
+          </select>
         </div>
         <div className={styles.field}>
           <label htmlFor={`${id}-origin`} className={styles.label}>
@@ -148,6 +166,7 @@ export default function ReviewFilters({
 ReviewFilters.propTypes = {
   filters: PropTypes.shape({
     q: PropTypes.string,
+    roaster: PropTypes.string,
     origin: PropTypes.string,
     roast: PropTypes.string,
     rating: PropTypes.string,
@@ -156,6 +175,7 @@ ReviewFilters.propTypes = {
     mine: PropTypes.bool,
   }).isRequired,
   origins: PropTypes.arrayOf(PropTypes.string).isRequired,
+  roasters: PropTypes.arrayOf(PropTypes.string).isRequired,
   popularNotes: PropTypes.arrayOf(PropTypes.string).isRequired,
   onChange: PropTypes.func.isRequired,
   onClear: PropTypes.func.isRequired,

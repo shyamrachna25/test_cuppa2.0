@@ -28,7 +28,7 @@ export default function ReviewEditorPage() {
         <EmptyState
           headingLevel={2}
           title="You can only edit your own reviews"
-          actions={<Button to="/tasting-board">Back to the Tasting Board</Button>}
+          actions={<Button to="/tastings">Back to the Tasting Board</Button>}
         >
           <p>This review doesn’t exist or belongs to another member.</p>
         </EmptyState>
@@ -52,13 +52,13 @@ export default function ReviewEditorPage() {
         message: `Thanks for sharing ${record.coffee} with the community.`,
       });
     }
-    navigate('/tasting-board');
+    navigate('/tastings');
   };
 
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <Link to="/tasting-board" className={styles.back}>
+        <Link to="/tastings" className={styles.back}>
           <ArrowLeft aria-hidden="true" /> Back to the Tasting Board
         </Link>
         <p className={styles.eyebrow}>{editing ? 'Editing your review' : 'Share a coffee'}</p>
@@ -75,7 +75,7 @@ export default function ReviewEditorPage() {
         initialValues={initial}
         submitLabel={editing ? 'Save review' : 'Publish review'}
         onSubmit={handleSubmit}
-        onCancel={() => navigate('/tasting-board')}
+        onCancel={() => navigate('/tastings')}
       />
     </div>
   );

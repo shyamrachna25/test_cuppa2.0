@@ -1,0 +1,28 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.dark {
+  color: var(--color-text);
+}
+
+.light {
+  color: var(--cream);
+}
+
+.dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: var(--method);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.7);
+}
+
+.light .dot {
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.35);
+}

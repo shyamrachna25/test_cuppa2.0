@@ -10,7 +10,7 @@ import styles from './SiteHeader.module.css';
 const NAV_ITEMS = [
   { to: '/', label: 'Home', end: true },
   { to: '/brews', label: 'My Brews' },
-  { to: '/tasting-board', label: 'Tasting Board' },
+  { to: '/tastings', label: 'Tasting Board' },
 ];
 
 export default function SiteHeader() {
@@ -78,14 +78,14 @@ export default function SiteHeader() {
           {user.isDemo && <span className={styles.demoTag}>Demo</span>}
         </span>
       </span>
-      <Button variant="ghost" size="sm" icon={LogOut} onClick={handleLogout}>
+      <Button variant="onDark" size="sm" icon={LogOut} onClick={handleLogout}>
         Log out
       </Button>
     </div>
   ) : (
     <div className={styles.account}>
-      <Button variant="ghost" size="sm" to="/login" className={styles.loginLink}>
-        Login
+      <Button variant="onDark" size="sm" to="/login" className={styles.loginLink}>
+        Log in
       </Button>
       <Button variant="primary" size="sm" to="/register">
         Get Started
@@ -97,7 +97,7 @@ export default function SiteHeader() {
     <header className={styles.header}>
       <div className={styles.inner}>
         <Link to="/" className={styles.brand} aria-label="Cuppa, home">
-          <Wordmark />
+          <Wordmark tone="light" />
         </Link>
 
         <nav aria-label="Main" className={styles.desktopNav}>

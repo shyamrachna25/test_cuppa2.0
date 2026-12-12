@@ -17,6 +17,7 @@ best brews, and discover coffee through community tasting reviews.
 
 - [Quick start](#quick-start)
 - [Demo walkthrough](#demo-walkthrough)
+- [V2: an enhanced version of the original Cuppa](#v2-an-enhanced-version-of-the-original-cuppa)
 - [Design direction](#design-direction)
 - [Architecture](#architecture)
 - [Implemented features](#implemented-features)
@@ -73,19 +74,54 @@ automatically:
 6. **Repeat this brew** opens the form with the recipe already filled in.
 7. **Delete** a brew from the confirmation dialog, which names the brew being deleted.
 
+## V2: an enhanced version of the original Cuppa
+
+V1 (tag `prototype-v1`) was a fresh redesign. V2 keeps V1's structure, usability fixes and
+accessibility work, and brings back the identity and features of the Cuppa we originally
+submitted, so the result reads as a substantially improved version of that app rather than a new one.
+
+**Brought back from the original Cuppa**
+
+| Original Cuppa                                                                         | Where it lives in V2                                                                                              |
+| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Dark espresso nav bar with a caramel-to-cherry stripe                                  | `SiteHeader` (mobile menu included); the same stripe tops the auth card and closing banner                        |
+| Steaming-cup logo and bold serif wordmark                                              | `Wordmark` (steam animates gently; still under reduced motion)                                                    |
+| Caramel gradient buttons                                                               | `Button` primary variant, with espresso text at ≥ 4.65:1 contrast                                                 |
+| Cherry `#8A3324` accent: roaster names, filled rating cups                             | `--cherry` token; `CupScore`, `CupRating`, review cards, Tasting Board heading                                    |
+| Bean / brewer / cup background patterns                                                | `public/patterns/*.svg`, chosen per section in `Layout` (Home and auth: beans, My Brews: brewers, Tastings: cups) |
+| Tagline “Brew it. Rate it. Find your next bag.” and intro sentence                     | Home hero                                                                                                         |
+| Log-in prompt card and the two My Brews / Tasting Board cards                          | Home, under the hero; signed-in users see their best brew with a Repeat button instead                            |
+| Brew cards in a grid with a coloured edge per method                                   | `BrewCard` (default **Cards** view), `METHOD_COLORS`; the V1 list is still one click away (**List**)              |
+| The six methods: Pour Over, French Press, Espresso, AeroPress, Cold Brew, Other        | `BREW_METHODS` (Cold Brew keeps its slate colour)                                                                 |
+| “2 days ago” relative dates                                                            | `formatRelativeDate()` on brew and review cards (full date in the tooltip and `datetime`)                         |
+| Per-coffee average rating (“Average 4.1 from 13 reviews”), grouped by coffee + roaster | `features/tastingBoard/utils/coffeeAverages.js`, shown on every review card (User Story 6)                        |
+| Roaster filter and “N reviews” / “N of M match” count                                  | Tasting Board filters and results header (User Story 5)                                                           |
+| “Reviewed by …, 3 days ago” byline                                                     | `ReviewCard`                                                                                                      |
+| Centred log-in card on the bean pattern, with user and lock icons in the fields        | `AuthLayout`, `FormField` `icon` prop, `PasswordField`                                                            |
+| `/tastings` route                                                                      | Route renamed back; V1's `/tasting-board` links redirect                                                          |
+
+**Kept from V1 (the enhancements)**: visible password requirements, °F everywhere, the dominant
+Log a Brew button, confirmation before saving edits, stats summary, best-brew panel with Repeat,
+Recently brewed, search/sort/pagination over 1,200 brews, the three-section brew form, the
+details dialog, the mobile menu, and the full accessibility and test suite.
+
+Storage keys moved from `cuppa:v1:` to `cuppa:v2:` because the method list changed; a browser that
+used V1 simply starts with fresh demo data.
+
 ## Design direction
 
 The look is warm and editorial rather than SaaS: a specialty-roaster brand crossed with a personal
 journal, with the clarity of a good productivity tool.
 
-- **Palette** (`src/styles/tokens.css`): espresso `#30221B`, roast `#68432D`, cream `#F8F5EF`,
-  oat `#E8DFD1`, sage `#45634C`, warm white `#FFFCF7`, secondary text `#68584C`, plus an accessible
+- **Palette** (`src/styles/tokens.css`): espresso `#30221B`, roast `#68432D`, the original oat
+  page background `#F4EDE2`, cherry `#8A3324` as the accent, sage `#45634C` for success states,
+  warm white `#FFFCF7`, secondary text `#68584C`, plus an accessible
   red `#9B2C2C` for destructive actions. Caramel `#B8743F` is decorative only, and a darker
   `--caramel-ink` is used wherever it carries text.
 - **Type:** Playfair Display (self-hosted variable font) for headings and editorial accents; DM Sans
   for UI and body text. Headings use `clamp()` so they scale without taking over the viewport.
 - **Texture and depth:** a subtle SVG paper grain, thin warm borders, and restrained warm shadows.
-- **Wordmark:** “Cuppa” in Playfair italic next to a hand-drawn coffee-ring mark.
+- **Wordmark:** the original steaming-cup mark beside “Cuppa” in heavy Playfair.
 - **Illustration in place of photography.** The hero still life (ceramic cup with latte art,
   pour-over on a glass server, beans, window light), the open brew journal, the coffee-bag
   illustrations and the empty-cup states are all hand-built SVGs. They are consistent, tiny and
@@ -160,7 +196,9 @@ core experiences; a three-step “How Cuppa works”; a closing call to action; 
   - A **More filters** disclosure with origin and date range.
   - **Clear filters** showing how many filters are active.
   - A debounced result count announced to screen readers.
-  - Pagination with 10 per page and a compact “Page X of Y” on mobile.
+  - **Cards** (the original grid, method-coloured edges, relative dates) or **List** (dated journal
+    rows); the choice is remembered in this browser.
+  - Pagination with 12 per page and a compact “Page X of Y” on mobile.
 - Row actions: **Details** (dialog), **Edit**, **Repeat**, **Delete** (confirmation dialog). Each
   has a unique accessible name, e.g. “Edit Hearth & Kiln · Kochere, Dec 3, 2026”.
 - Empty states for a new user and for a search with no matches. A newly saved or edited brew is
@@ -189,8 +227,10 @@ core experiences; a three-step “How Cuppa works”; a closing call to action; 
 
 **Tasting Board** (feature module)
 
-- Editorial heading, introduction and a featured five-cup review.
-- Search across coffee, roaster, origin and notes; filters for origin, roast and rating; sort;
+- Editorial heading, introduction and a featured five-cup review; 240 seeded reviews.
+- Every card shows that coffee's **average rating and review count**, grouped by coffee and
+  roaster and recalculated whenever a review is added, edited or deleted.
+- Search across coffee, roaster, origin and notes; filters for roaster, origin, roast and rating; sort;
   “Only my reviews”; and popular-tasting-note chips (`aria-pressed`).
 - Review cards with bean, roaster, origin, roast, cup rating, tasting notes, reviewer and date,
   plus a coffee-bag illustration whose colour comes from the roaster and origin.
@@ -199,8 +239,8 @@ core experiences; a three-step “How Cuppa works”; a closing call to action; 
 
 **Login and Register**
 
-- Split screen: illustration and quote on one side, form on the other. On mobile the art shrinks,
-  then disappears, so the form comes first.
+- The original centred card on the bean pattern, with the caramel-to-cherry stripe, user and lock
+  icons inside the fields, and a short quote underneath.
 - Username, password and a show/hide toggle (`aria-pressed`); clear field and form-level errors.
 - A clearly labelled **demo account** option.
 - Register lists the **password requirements before you submit**, with live met / not-met
@@ -253,25 +293,26 @@ All results below are from the production build (`vite build` + `vite preview`),
 | ------------------------------------------------ | ------------------------------------------------------------------------- |
 | `npm run lint` (ESLint + jsx-a11y strict)        | ✅ 0 errors, 0 warnings                                                   |
 | `npm run format:check` (Prettier)                | ✅ all files formatted                                                    |
-| `npm test` (Vitest)                              | ✅ 21 tests, 4 files                                                      |
-| `npm run build`                                  | ✅ JS 404 kB (127 kB gzip), CSS 70 kB (13 kB gzip)                        |
-| `npm run test:a11y` (axe-core, WCAG 2.2 AA + BP) | ✅ **0 violations** across 25 audits (7 routes × 2 viewports + 11 states) |
+| `npm test` (Vitest)                              | ✅ 24 tests, 5 files                                                      |
+| `npm run build`                                  | ✅ JS 415 kB (130 kB gzip), CSS 79 kB (14 kB gzip)                        |
+| `npm run test:a11y` (axe-core, WCAG 2.2 AA + BP) | ✅ **0 violations** across 27 audits (7 routes × 2 viewports + 13 states) |
 | `npm run test:e2e` (13-step workflow)            | ✅ all steps pass, including focus checks and persistence after reload    |
 | `npm run test:responsive`                        | ✅ no horizontal overflow on 42 route × viewport combinations             |
 | `npm run test:keyboard`                          | ✅ skip link, route focus, dialogs, cup rating arrows, mobile menu        |
 | Lighthouse (mobile preset, 7 routes)             | ✅ Accessibility **100** on every route (table below)                     |
 
 **Lighthouse 13**: default mobile emulation with simulated throttling. Signed-in routes were
-audited with the demo session.
+audited in a Chrome profile signed in to the demo account (`--disable-storage-reset`), so they
+score the real page rather than the redirect to Login.
 
 | Route                   | Performance | Accessibility | Best Practices | SEO |
 | ----------------------- | ----------- | ------------- | -------------- | --- |
-| `/`                     | 98          | 100           | 100            | 100 |
+| `/`                     | 97          | 100           | 100            | 100 |
 | `/brews`                | 100         | 100           | 100            | 100 |
 | `/brews/new`            | 100         | 100           | 100            | 100 |
 | `/brews/brew-1200/edit` | 100         | 100           | 100            | 100 |
-| `/tasting-board`        | 100         | 100           | 100            | 100 |
-| `/login`                | 97          | 100           | 100            | 100 |
+| `/tastings`             | 100         | 100           | 100            | 100 |
+| `/login`                | 100         | 100           | 100            | 100 |
 | `/register`             | 100         | 100           | 100            | 100 |
 
 Issues found and fixed during testing:
@@ -283,6 +324,10 @@ Issues found and fixed during testing:
   changes read stale state. Filter state now lives in React and is mirrored to the URL.
 - Layout shift (CLS 0.78) from loading brews in an effect. They now load synchronously.
 - The missing `robots.txt`.
+- V2: footer layout shift (CLS 0.81) while a protected route redirects to Login and the italic font
+  loads. `<main>` now reserves the viewport height.
+- V2: the workflow test read focus one frame before the app moved it after a delete; it now waits
+  for focus instead of racing it.
 
 ## Deployment
 
@@ -336,8 +381,9 @@ Desktop (1440px) and mobile (390px) full-page captures of every major page are i
   not be used with real passwords.
 - **Illustrations instead of photography.** The brief asked for premium coffee photography. I used
   hand-built SVG illustrations so the prototype has no licensing questions and no external
-  requests. To add photos, place licensed images in `public/images/`, then swap `HeroStillLife` in
-  `Home.jsx` and `AuthLayout.jsx` for `<img>` with meaningful `alt` text.
+  requests. The original Cuppa's hero photo (`hero-coffee.jpg`) was not in the source archive. To
+  add a photo, place a licensed image in `public/images/` and swap `HeroStillLife` in `Home.jsx` for
+  an `<img>` with meaningful `alt` text.
 - **Data is per browser.** Brews and reviews don't sync between devices. Clearing site data resets
   everything.
 - **Optional enhancements not built:** dark theme, brew activity chart, favourite recipes and

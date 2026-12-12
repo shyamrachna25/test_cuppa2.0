@@ -17,6 +17,7 @@ export default function FormField({
   children,
   className,
   adornment,
+  icon: Icon,
 }) {
   const generatedId = useId();
   const id = idProp ?? generatedId;
@@ -48,7 +49,14 @@ export default function FormField({
           {hint}
         </p>
       )}
-      <div className={adornment ? styles.adorned : undefined}>
+      <div
+        className={
+          [adornment ? styles.adorned : '', Icon ? styles.withIcon : '']
+            .filter(Boolean)
+            .join(' ') || undefined
+        }
+      >
+        {Icon && <Icon aria-hidden="true" className={styles.leadingIcon} />}
         {children(field)}
         {adornment && (
           <span className={styles.adornment} aria-hidden="true">
@@ -75,4 +83,6 @@ FormField.propTypes = {
   children: PropTypes.func.isRequired,
   className: PropTypes.string,
   adornment: PropTypes.node,
+  /** Optional Lucide icon shown inside the start of the control (decorative). */
+  icon: PropTypes.elementType,
 };

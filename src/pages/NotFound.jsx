@@ -12,7 +12,7 @@ export default function NotFound() {
       <p>We couldn’t find that page. It may have moved, or the link might be mistyped.</p>
       <div className={styles.actions}>
         <Button to="/">Go to the homepage</Button>
-        <Button to="/tasting-board" variant="secondary">
+        <Button to="/tastings" variant="secondary">
           Browse the Tasting Board
         </Button>
       </div>

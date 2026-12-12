@@ -18,7 +18,8 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  /* Six methods: a tidy 3 × 2 on wide screens, 2 × 3 on phones. */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
 }
 
@@ -110,4 +111,10 @@
   height: 1.05rem;
   flex-shrink: 0;
   margin-top: 0.15em;
+}
+
+@media (max-width: 30rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

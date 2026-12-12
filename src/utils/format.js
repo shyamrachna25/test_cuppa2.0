@@ -104,3 +104,17 @@ export function greetingFor(date = new Date()) {
 export function capitalize(text) {
   return text ? text.charAt(0).toUpperCase() + text.slice(1) : '';
 }
+
+/**
+ * "Today", "Yesterday", "3 days ago", "2 weeks ago", "4 months ago", "2 years ago",
+ * the relative dates the original Cuppa showed on every card.
+ */
+export function formatRelativeDate(iso, today = todayISO()) {
+  const days = Math.round((parseISODate(today) - parseISODate(iso)) / 86400000);
+  if (days <= 0) return 'Today';
+  if (days === 1) return 'Yesterday';
+  if (days < 14) return `${days} days ago`;
+  if (days < 60) return `${Math.floor(days / 7)} weeks ago`;
+  if (days < 730) return `${Math.floor(days / 30)} months ago`;
+  return `${Math.floor(days / 365)} years ago`;
+}

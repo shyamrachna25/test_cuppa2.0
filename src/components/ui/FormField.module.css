@@ -103,3 +103,23 @@
   color: var(--color-text-muted);
   pointer-events: none;
 }
+
+.withIcon {
+  position: relative;
+}
+
+.withIcon input {
+  padding-left: 2.75rem;
+}
+
+.leadingIcon {
+  position: absolute;
+  left: var(--space-4);
+  top: calc(50% + 2px);
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}

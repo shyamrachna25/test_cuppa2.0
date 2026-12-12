@@ -5,6 +5,7 @@ import {
   formatRatio,
   parseBrewTime,
   parseRatio,
+  formatRelativeDate,
 } from './format.js';
 
 describe('ratio', () => {
@@ -42,5 +43,16 @@ describe('brew time', () => {
     expect(formatBrewTime(28)).toBe('28 sec');
     expect(formatBrewTime(210)).toBe('3:30');
     expect(formatBrewTime(48600)).toBe('13 hr 30 min');
+  });
+});
+
+describe('formatRelativeDate', () => {
+  it('reads like the original Cuppa cards', () => {
+    expect(formatRelativeDate('2026-12-10', '2026-12-10')).toBe('Today');
+    expect(formatRelativeDate('2026-12-09', '2026-12-10')).toBe('Yesterday');
+    expect(formatRelativeDate('2026-12-08', '2026-12-10')).toBe('2 days ago');
+    expect(formatRelativeDate('2026-11-19', '2026-12-10')).toBe('3 weeks ago');
+    expect(formatRelativeDate('2026-06-10', '2026-12-10')).toBe('6 months ago');
+    expect(formatRelativeDate('2023-12-10', '2026-12-10')).toBe('3 years ago');
   });
 });

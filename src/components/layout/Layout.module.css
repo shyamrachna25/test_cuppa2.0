@@ -1,6 +1,21 @@
 .main {
   flex: 1;
+  /* Keep the footer below the fold while a page (or an auth redirect) renders,
+     so late-loading fonts can't shift it into view. */
+  min-height: calc(100vh - var(--header-height));
   animation: enter 360ms var(--ease-out);
+}
+
+.main[data-pattern='beans'] {
+  background-image: var(--pattern-beans);
+}
+
+.main[data-pattern='cups'] {
+  background-image: var(--pattern-cups);
+}
+
+.main[data-pattern='brewers'] {
+  background-image: var(--pattern-brewers);
 }
 
 .main:focus {

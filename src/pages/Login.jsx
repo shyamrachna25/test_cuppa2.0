@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, LogIn, Sparkles } from 'lucide-react';
+import { AlertTriangle, LogIn, Sparkles, UserRound } from 'lucide-react';
 import AuthLayout from '../components/auth/AuthLayout.jsx';
 import PasswordField from '../components/auth/PasswordField.jsx';
 import FormField from '../components/ui/FormField.jsx';
@@ -105,7 +105,7 @@ export default function Login() {
       )}
 
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
-        <FormField label="Username" required error={errors.username || undefined}>
+        <FormField label="Username" required error={errors.username || undefined} icon={UserRound}>
           {(field) => (
             <input
               {...field}

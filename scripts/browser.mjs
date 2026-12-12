@@ -15,9 +15,9 @@ export async function launch() {
 /** Sign the demo user in before any page script runs. */
 export async function signInDemo(context) {
   await context.addInitScript(() => {
-    if (!window.localStorage.getItem('cuppa:v1:session')) {
+    if (!window.localStorage.getItem('cuppa:v2:session')) {
       window.localStorage.setItem(
-        'cuppa:v1:session',
+        'cuppa:v2:session',
         JSON.stringify({ id: 'user-demo', username: 'avery', isDemo: true }),
       );
     }
@@ -38,7 +38,7 @@ export const ROUTES = [
   { name: 'my-brews', path: '/brews', auth: true },
   { name: 'log-brew', path: '/brews/new', auth: true },
   { name: 'edit-brew', path: '/brews/brew-1200/edit', auth: true },
-  { name: 'tasting-board', path: '/tasting-board', auth: true },
+  { name: 'tasting-board', path: '/tastings', auth: true },
   { name: 'login', path: '/login', auth: false },
   { name: 'register', path: '/register', auth: false },
 ];

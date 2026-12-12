@@ -15,9 +15,8 @@ const EXAMPLES = {
   Espresso: { ratio: '1:2', brewTime: '0:28', tempF: '200', grind: 'Fine' },
   'Cold Brew': { ratio: '1:6', brewTime: '14:00:00', tempF: '40', grind: 'Coarse' },
   'French Press': { ratio: '1:14', brewTime: '4:00', tempF: '200', grind: 'Coarse' },
-  'Moka Pot': { ratio: '1:8', brewTime: '4:30', tempF: '205', grind: 'Fine' },
   AeroPress: { ratio: '1:14', brewTime: '2:00', tempF: '185', grind: 'Medium-fine' },
-  Chemex: { ratio: '1:16', brewTime: '4:15', tempF: '202', grind: 'Medium-coarse' },
+  Other: { ratio: '1:8', brewTime: '4:30', tempF: '205', grind: 'Fine' },
   default: { ratio: '1:16', brewTime: '3:30', tempF: '200', grind: 'Medium-fine' },
 };
 
@@ -260,7 +259,7 @@ export default function BrewForm({
               label="Grind size"
               required
               error={visibleError('grind')}
-              hint={`Typical for ${values.method || 'pour-over'}: ${example.grind.toLowerCase()}`}
+              hint={`Typical for ${values.method || 'Pour Over'}: ${example.grind.toLowerCase()}`}
             >
               {(field) => (
                 <select

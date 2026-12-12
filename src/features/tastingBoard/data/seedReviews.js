@@ -14,6 +14,11 @@ const AUTHORS = [
   { id: 'user-priya', name: 'priya.roasts' },
   { id: 'user-lena', name: 'lena.v' },
   { id: 'user-omar', name: 'omar.cups' },
+  { id: 'user-ines', name: 'ines.filter' },
+  { id: 'user-kofi', name: 'kofi.brews' },
+  { id: 'user-hana', name: 'hana.drip' },
+  { id: 'user-ravi', name: 'ravi.roast' },
+  { id: 'user-elle', name: 'elle.aeropress' },
 ];
 
 const COFFEES = [
@@ -205,13 +210,13 @@ const CLOSERS = [
 ];
 
 /** Deterministic community reviews; a handful belong to the demo user. */
-export function generateReviews({ count = 42, seed = 2024 } = {}) {
+export function generateReviews({ count = 240, seed = 2024 } = {}) {
   const rand = createRandom(seed);
   const reviews = [];
   for (let i = 0; i < count; i += 1) {
     const c = COFFEES[i % COFFEES.length];
     const author =
-      i % 9 === 4 ? { id: DEMO_USER.id, name: DEMO_USER.username } : rand.pick(AUTHORS);
+      i % 24 === 4 ? { id: DEMO_USER.id, name: DEMO_USER.username } : rand.pick(AUTHORS);
     const rating = rand.weighted([
       [5, 30],
       [4, 42],
@@ -223,7 +228,7 @@ export function generateReviews({ count = 42, seed = 2024 } = {}) {
       .filter(Boolean)
       .join(' ');
     const date = toISODate(
-      addDays(DEMO_ANCHOR_DATE, -Math.round((i / count) * 240) - rand.int(0, 3)),
+      addDays(DEMO_ANCHOR_DATE, -Math.round((i / count) * 420) - rand.int(0, 3)),
     );
     reviews.push({
       id: `review-${String(i + 1).padStart(3, '0')}`,

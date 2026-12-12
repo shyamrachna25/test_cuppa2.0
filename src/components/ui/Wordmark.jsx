@@ -1,27 +1,32 @@
 import PropTypes from 'prop-types';
 import styles from './Wordmark.module.css';
 
-/** "Cuppa" set in Playfair italic beside a hand-drawn coffee-ring mark. */
+/** The original Cuppa mark (a steaming cup) beside the name in the display serif. */
 export default function Wordmark({ tone = 'dark', size = 'md' }) {
   return (
     <span className={`${styles.wordmark} ${styles[tone]} ${styles[size]}`}>
-      <svg className={styles.mark} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+      <svg className={styles.mark} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path className={styles.cup} d="M4 10h12v5a6 6 0 0 1-6 6 6 6 0 0 1-6-6v-5z" />
         <path
-          d="M20 5.5c8.3-.2 14.6 6.4 14.5 14.6-.1 8.1-6.7 14.5-14.8 14.4C11.6 34.4 5.4 27.9 5.5 19.8 5.6 13.6 9.5 8.6 15 6.5"
+          className={styles.line}
+          d="M16 11h2a2.5 2.5 0 0 1 0 5h-2"
           fill="none"
-          stroke="currentColor"
-          strokeWidth="3.2"
+          strokeWidth="1.6"
+        />
+        <path
+          className={`${styles.line} ${styles.steam}`}
+          d="M8 7c-.8-1 .8-1.6 0-3"
+          fill="none"
+          strokeWidth="1.3"
           strokeLinecap="round"
         />
         <path
-          d="M12.5 11.5c-2.4 2.3-3.6 5.3-3.4 8.6"
+          className={`${styles.line} ${styles.steam} ${styles.steamLate}`}
+          d="M12 7c-.8-1 .8-1.6 0-3"
           fill="none"
-          stroke="currentColor"
-          strokeWidth="1.4"
+          strokeWidth="1.3"
           strokeLinecap="round"
-          opacity="0.55"
         />
-        <circle cx="20" cy="20" r="4.2" className={styles.bean} />
       </svg>
       <span className={styles.text}>Cuppa</span>
     </span>
