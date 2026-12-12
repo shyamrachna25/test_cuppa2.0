@@ -7,7 +7,7 @@ import jsxA11y from 'eslint-plugin-jsx-a11y';
 import prettier from 'eslint-config-prettier';
 
 export default [
-  { ignores: ['dist', 'node_modules', 'docs/screenshots'] },
+  { ignores: ['dist', 'node_modules', '.vite', 'docs/screenshots'] },
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {

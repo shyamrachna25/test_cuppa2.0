@@ -334,13 +334,13 @@ Issues found and fixed during testing:
 The output is a static site in `dist/`. Every config rewrites all paths to `index.html` so
 client-side routes such as `/brews/new` survive a refresh.
 
-| Host         | Config included           | Steps                                                                                                       |
-| ------------ | ------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Netlify      | `public/_redirects`       | New site from this repo → build `npm run build`, publish `dist`                                             |
-| Vercel       | `vercel.json`             | Import the repo; the framework preset and config are picked up automatically                                |
-| Render       | `render.yaml` (Blueprint) | **New → Blueprint** on this repo. This creates a new static site, separate from the original Cuppa service. |
-| GitHub Pages | —                         | Use HashRouter or copy `index.html` to `404.html`; set Vite `base` to `/test_cuppa2.0/`                     |
-| Any static   | —                         | `npm run build` and upload `dist/` with an SPA fallback to `index.html`                                     |
+| Host         | Config included               | Steps                                                                                                                                                                                                      |
+| ------------ | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Netlify      | `public/_redirects`           | New site from this repo → build `npm run build`, publish `dist`                                                                                                                                            |
+| Vercel       | `vercel.json`                 | Import the repo; the framework preset and config are picked up automatically                                                                                                                               |
+| Render       | `render.yaml` (Blueprint)     | **New → Blueprint** on this repo. This creates a new static site, separate from the original Cuppa service.                                                                                                |
+| GitHub Pages | `.github/workflows/pages.yml` | One-time: **Settings → Pages → Source: GitHub Actions**. Every push to `main` then publishes https://shyamrachna25.github.io/test_cuppa2.0/ (the workflow sets `VITE_BASE` and adds a `404.html` fallback) |
+| Any static   | —                             | `npm run build` and upload `dist/` with an SPA fallback to `index.html`                                                                                                                                    |
 
 No environment variables or secrets are needed. CI (`.github/workflows/ci.yml`) runs lint, the
 format check, unit tests and the build on every push and pull request.

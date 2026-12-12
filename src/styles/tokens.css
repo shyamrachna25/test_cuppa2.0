@@ -104,9 +104,9 @@
   --header-height: 4.5rem;
 
   /* The original Cuppa page patterns, used behind content */
-  --pattern-beans: url('/patterns/beans.svg');
-  --pattern-cups: url('/patterns/cups.svg');
-  --pattern-brewers: url('/patterns/brewers.svg');
+  --pattern-beans: url('../assets/patterns/beans.svg');
+  --pattern-cups: url('../assets/patterns/cups.svg');
+  --pattern-brewers: url('../assets/patterns/brewers.svg');
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
