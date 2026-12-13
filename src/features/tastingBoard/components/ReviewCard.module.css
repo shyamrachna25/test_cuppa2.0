@@ -69,6 +69,38 @@
   gap: var(--space-2);
 }
 
+.ratingBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ratingLabel {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.justSaved {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--sage);
+  color: #fff;
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.justSaved svg {
+  width: 14px;
+  height: 14px;
+}
+
 .mine {
   padding: 1px 10px;
   border: 1px solid var(--caramel);

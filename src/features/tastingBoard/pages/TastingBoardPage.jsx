@@ -1,9 +1,10 @@
-import { useMemo, useRef, useState } from 'react';
-import { PenLine, Trash2, SearchX } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { PenLine, SearchX } from 'lucide-react';
 import Button from '../../../components/ui/Button.jsx';
-import Dialog from '../../../components/ui/Dialog.jsx';
 import EmptyState from '../../../components/ui/EmptyState.jsx';
 import Pagination from '../../../components/ui/Pagination.jsx';
+import PagePurpose from '../../../components/ui/PagePurpose.jsx';
 import { useAuth } from '../../../context/AuthContext.jsx';
 import { useToast } from '../../../context/ToastContext.jsx';
 import useDocumentTitle from '../../../hooks/useDocumentTitle.js';
@@ -12,6 +13,7 @@ import { pluralize } from '../../../utils/format.js';
 import useReviews from '../hooks/useReviews.js';
 import ReviewCard from '../components/ReviewCard.jsx';
 import ReviewFilters from '../components/ReviewFilters.jsx';
+import DeleteReviewDialog from '../components/DeleteReviewDialog.jsx';
 import { averagesByCoffee, coffeeKey } from '../utils/coffeeAverages.js';
 import styles from './TastingBoardPage.module.css';
 
@@ -28,15 +30,21 @@ const DEFAULT_FILTERS = {
 };
 
 export default function TastingBoardPage() {
-  useDocumentTitle('Tasting Board');
+  useDocumentTitle('Coffee Reviews');
   const { user } = useAuth();
   const { notify } = useToast();
   const { reviews, isOwner, deleteReview } = useReviews(user);
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [page, setPage] = useState(1);
   const [deleting, setDeleting] = useState(null);
-  const cancelRef = useRef(null);
   const resultsRef = useRef(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+  // "Just posted" / "Just updated" marker after saving, then drop the one-time state.
+  const [justSaved] = useState(() => location.state?.highlight ?? null);
+  useEffect(() => {
+    if (location.state?.highlight) navigate(location.pathname, { replace: true, state: null });
+  }, [location, navigate]);
 
   const origins = useMemo(
     () => [...new Set(reviews.map((r) => r.origin.split(',')[0].trim()))].sort(),
@@ -64,7 +72,7 @@ export default function TastingBoardPage() {
   const filtered = useMemo(() => {
     const q = filters.q.trim().toLowerCase();
     const list = reviews.filter((r) => {
-      if (featured && !isFiltering && r.id === featured.id) return false;
+      if (featured && !isFiltering && r.id === featured.id && r.id !== justSaved?.id) return false;
       if (
         q &&
         ![r.coffee, r.roaster, r.origin, ...r.notes].some((s) => s.toLowerCase().includes(q))
@@ -91,7 +99,7 @@ export default function TastingBoardPage() {
             ? -1
             : 0,
     );
-  }, [reviews, filters, featured, isFiltering, user]);
+  }, [reviews, filters, featured, isFiltering, user, justSaved]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const current = Math.min(page, pageCount);
@@ -100,7 +108,7 @@ export default function TastingBoardPage() {
   const countText = !filtered.length
     ? 'No reviews match'
     : isFiltering
-      ? `${filtered.length.toLocaleString('en-US')} of ${pluralize(reviews.length, 'review')} match`
+      ? `${pluralize(filtered.length, 'review')} found (of ${reviews.length.toLocaleString('en-US')})`
       : pluralize(reviews.length, 'review');
   const announced = useDebouncedValue(countText, 700);
 
@@ -119,7 +127,11 @@ export default function TastingBoardPage() {
 
   const confirmDelete = () => {
     deleteReview(deleting.id);
-    notify({ tone: 'success', message: `Your review of ${deleting.coffee} was deleted.` });
+    notify({
+      tone: 'success',
+      title: 'Review deleted',
+      message: `Your review of ${deleting.coffee} was removed.`,
+    });
     setDeleting(null);
   };
 
@@ -129,20 +141,37 @@ export default function TastingBoardPage() {
     <div className={styles.page}>
       <header className={styles.header}>
         <div>
-          <p className={styles.eyebrow}>Community · {pluralize(reviews.length, 'review')}</p>
+          <p className={styles.eyebrow}>
+            The Tasting Board · {pluralize(reviews.length, 'review')}
+          </p>
           <h1 className={styles.title}>
-            The Tasting <em>Board</em>
+            Coffee <em>Reviews</em>
           </h1>
           <p className={styles.intro}>
-            Honest notes from people who brew at home. Find your next bag by origin, roast or the
+            Honest notes from people who brew at home. Find your next bag by roaster, origin or the
             flavours you love — then share what’s in your cup.
           </p>
+          <div className={styles.purpose}>
+            <PagePurpose
+              linkTo={user ? '/brews/new' : '/login?next=%2Fbrews%2Fnew'}
+              linkLabel="Log a Brew instead"
+            >
+              Reviews here are <strong>public</strong>: everyone can read them. Want to save your
+              own brewing recipe privately?
+            </PagePurpose>
+          </div>
         </div>
         <div className={styles.headerAction}>
           <Button to={writeHref} size="lg" icon={PenLine}>
             Write a review
           </Button>
-          {!user && <p className={styles.hint}>You’ll be asked to log in first.</p>}
+          {user ? (
+            <Button to="/my-reviews" variant="secondary" size="sm">
+              My Reviews
+            </Button>
+          ) : (
+            <p className={styles.hint}>You’ll be asked to log in first.</p>
+          )}
         </div>
       </header>
 
@@ -187,6 +216,7 @@ export default function TastingBoardPage() {
                   isOwner={isOwner(review)}
                   onDelete={setDeleting}
                   average={averages.get(coffeeKey(review))}
+                  justSaved={justSaved?.id === review.id ? justSaved.kind : undefined}
                 />
               </li>
             ))}
@@ -216,29 +246,11 @@ export default function TastingBoardPage() {
         <Pagination page={current} pageCount={pageCount} onChange={goToPage} label="Review pages" />
       </section>
 
-      <Dialog
-        open={Boolean(deleting)}
-        onClose={() => setDeleting(null)}
-        tone="danger"
-        icon={Trash2}
-        initialFocusRef={cancelRef}
+      <DeleteReviewDialog
+        review={deleting}
+        onCancel={() => setDeleting(null)}
+        onConfirm={confirmDelete}
         returnFocusRef={resultsRef}
-        title="Delete your review?"
-        description={
-          deleting
-            ? `Your review of “${deleting.coffee}” by ${deleting.roaster} will be removed from the Tasting Board. You can’t undo this.`
-            : null
-        }
-        footer={
-          <>
-            <Button ref={cancelRef} variant="secondary" onClick={() => setDeleting(null)}>
-              Cancel
-            </Button>
-            <Button variant="danger" icon={Trash2} onClick={confirmDelete}>
-              Delete review
-            </Button>
-          </>
-        }
       />
     </div>
   );

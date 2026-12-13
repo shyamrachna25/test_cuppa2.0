@@ -11,7 +11,11 @@ import EditBrew from './pages/EditBrew.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import NotFound from './pages/NotFound.jsx';
-import { ReviewEditorPage, TastingBoardPage } from './features/tastingBoard/index.js';
+import {
+  MyReviewsPage,
+  ReviewEditorPage,
+  TastingBoardPage,
+} from './features/tastingBoard/index.js';
 
 export default function App() {
   return (
@@ -59,6 +63,14 @@ export default function App() {
                 element={
                   <RequireAuth>
                     <ReviewEditorPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="my-reviews"
+                element={
+                  <RequireAuth>
+                    <MyReviewsPage />
                   </RequireAuth>
                 }
               />

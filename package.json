@@ -22,7 +22,8 @@
     "test:e2e": "node scripts/workflow.mjs",
     "test:responsive": "node scripts/responsive-check.mjs",
     "test:keyboard": "node scripts/keyboard-check.mjs",
-    "test:browser": "npm run test:a11y && npm run test:e2e && npm run test:keyboard && npm run test:responsive"
+    "test:browser": "npm run test:a11y && npm run test:e2e && npm run test:study && npm run test:keyboard && npm run test:responsive",
+    "test:study": "node scripts/review-study.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.2.5",

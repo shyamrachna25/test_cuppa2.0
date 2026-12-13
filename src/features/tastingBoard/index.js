@@ -7,3 +7,4 @@
  */
 export { default as TastingBoardPage } from './pages/TastingBoardPage.jsx';
 export { default as ReviewEditorPage } from './pages/ReviewEditorPage.jsx';
+export { default as MyReviewsPage } from './pages/MyReviewsPage.jsx';

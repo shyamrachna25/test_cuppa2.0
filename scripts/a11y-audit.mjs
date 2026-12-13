@@ -87,6 +87,16 @@ const STATES = [
         .click(),
   },
   {
+    name: 'my reviews: delete dialog',
+    path: '/my-reviews',
+    auth: true,
+    act: (p) =>
+      p
+        .getByRole('button', { name: /^Delete your review/ })
+        .first()
+        .click(),
+  },
+  {
     name: 'review editor',
     path: '/tastings/new',
     auth: true,

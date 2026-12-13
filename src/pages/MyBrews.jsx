@@ -5,6 +5,7 @@ import Button from '../components/ui/Button.jsx';
 import Dialog from '../components/ui/Dialog.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import Pagination from '../components/ui/Pagination.jsx';
+import PagePurpose from '../components/ui/PagePurpose.jsx';
 import EmptyCup from '../components/illustrations/EmptyCup.jsx';
 import StatsSummary from '../components/brews/StatsSummary.jsx';
 import BestBrew from '../components/brews/BestBrew.jsx';
@@ -147,6 +148,12 @@ export default function MyBrews() {
               ? 'Your coffee journal. Log a brew to start building recipes you can repeat.'
               : 'Your coffee journal — every recipe, rating and tasting note in one place.'}
           </p>
+          <div className={styles.purpose}>
+            <PagePurpose linkTo="/tastings/new" linkLabel="Write a review">
+              My Brews is <strong>private</strong>: only you see these recipes. Reviewing a coffee
+              for other people happens in Coffee Reviews.
+            </PagePurpose>
+          </div>
         </div>
         <Button to="/brews/new" size="lg" icon={Plus} className={styles.logButton}>
           Log a Brew

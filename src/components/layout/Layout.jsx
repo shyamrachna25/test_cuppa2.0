@@ -8,7 +8,7 @@ import styles from './Layout.module.css';
 /** Each section keeps the background pattern it had in the original Cuppa. */
 function patternFor(pathname) {
   if (pathname.startsWith('/brews')) return 'brewers';
-  if (pathname.startsWith('/tastings')) return 'cups';
+  if (pathname.startsWith('/tastings') || pathname === '/my-reviews') return 'cups';
   return 'beans';
 }
 

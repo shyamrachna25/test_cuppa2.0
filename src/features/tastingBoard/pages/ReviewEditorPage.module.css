@@ -49,3 +49,7 @@
 .intro {
   color: var(--color-text-muted);
 }
+
+.purpose {
+  margin-top: var(--space-4);
+}

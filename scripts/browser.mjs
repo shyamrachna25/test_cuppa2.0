@@ -39,6 +39,7 @@ export const ROUTES = [
   { name: 'log-brew', path: '/brews/new', auth: true },
   { name: 'edit-brew', path: '/brews/brew-1200/edit', auth: true },
   { name: 'tasting-board', path: '/tastings', auth: true },
+  { name: 'my-reviews', path: '/my-reviews', auth: true },
   { name: 'login', path: '/login', auth: false },
   { name: 'register', path: '/register', auth: false },
 ];

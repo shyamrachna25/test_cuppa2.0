@@ -4,6 +4,10 @@ import {
   ArrowRight,
   BookOpenText,
   Coffee,
+  Globe,
+  Lock,
+  PenLine,
+  Plus,
   MessagesSquare,
   NotebookPen,
   Star,
@@ -39,7 +43,7 @@ const STEPS = [
   {
     icon: Repeat2,
     title: 'Repeat or discover',
-    body: 'Re-brew your best recipes in one tap, or find your next bag on the Tasting Board.',
+    body: 'Re-brew your best recipes in one tap, or find your next bag in Coffee Reviews.',
   },
 ];
 
@@ -157,26 +161,46 @@ export default function Home() {
         </div>
         <div className={styles.doorGrid}>
           <article className={`${styles.door} ${styles.doorBrews}`}>
-            <Coffee aria-hidden="true" className={styles.doorIcon} />
+            <div className={styles.doorHead}>
+              <Coffee aria-hidden="true" className={styles.doorIcon} />
+              <p className={styles.doorBadge}>
+                <Lock aria-hidden="true" /> Private · only you
+              </p>
+            </div>
             <h3 className={styles.doorTitle}>My Brews</h3>
             <p>
-              A private log of every cup you’ve made: method, ratio, rating and tasting notes, all
-              in one place.
+              Your brew journal. <strong>Log a Brew</strong> to record a recipe you made at home:
+              method, ratio, grind, time, °F and how it tasted.
             </p>
-            <Button to={journalHref} icon={BookOpenText} className={styles.doorButton}>
-              Open my log
-            </Button>
+            <div className={styles.doorActions}>
+              <Button to={user ? '/brews/new' : '/register'} icon={Plus}>
+                Log a Brew
+              </Button>
+              <Button to={journalHref} variant="secondary" icon={BookOpenText}>
+                Open my log
+              </Button>
+            </div>
           </article>
           <article className={`${styles.door} ${styles.doorTastings}`}>
-            <MessagesSquare aria-hidden="true" className={styles.doorIcon} />
-            <h3 className={styles.doorTitle}>Tasting Board</h3>
+            <div className={styles.doorHead}>
+              <MessagesSquare aria-hidden="true" className={styles.doorIcon} />
+              <p className={styles.doorBadge}>
+                <Globe aria-hidden="true" /> Public · for everyone
+              </p>
+            </div>
+            <h3 className={styles.doorTitle}>Coffee Reviews</h3>
             <p>
-              Browse what other home brewers think of the beans they’ve tried, before you buy your
-              next bag.
+              The Tasting Board. <strong>Write a review</strong> of a coffee you bought, or read
+              what others thought before you buy your next bag.
             </p>
-            <Button to="/tastings" icon={Compass} className={styles.doorButton}>
-              Browse reviews
-            </Button>
+            <div className={styles.doorActions}>
+              <Button to={user ? '/tastings/new' : '/login?next=%2Ftastings%2Fnew'} icon={PenLine}>
+                Write a review
+              </Button>
+              <Button to="/tastings" variant="secondary" icon={Compass}>
+                Browse reviews
+              </Button>
+            </div>
           </article>
         </div>
       </section>
@@ -236,7 +260,7 @@ export default function Home() {
               <li>Share your own finds with other brewers</li>
             </ul>
             <Link to="/tastings" className={styles.textLink}>
-              Browse the Tasting Board <Compass aria-hidden="true" />
+              Browse coffee reviews <Compass aria-hidden="true" />
             </Link>
           </div>
         </article>

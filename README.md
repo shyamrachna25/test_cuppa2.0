@@ -22,6 +22,7 @@ best brews, and discover coffee through community tasting reviews.
 - [Architecture](#architecture)
 - [Implemented features](#implemented-features)
 - [Usability findings → fixes](#usability-findings--fixes)
+- [Coffee Reviews usability study (Sai Varun) → fixes](#coffee-reviews-usability-study-sai-varun--fixes)
 - [Accessibility](#accessibility)
 - [Test results](#test-results)
 - [Deployment](#deployment)
@@ -49,6 +50,7 @@ npm run dev          # http://localhost:5173
 | `npm run test:e2e`        | Playwright run-through of the full 13-step demo workflow              |
 | `npm run test:a11y`       | axe-core audit of every route and interactive state                   |
 | `npm run test:responsive` | Horizontal-overflow + “Log a Brew above the fold” check at 6 widths   |
+| `npm run test:study`      | Replays the four tasks from the Coffee Reviews usability study        |
 | `npm run screenshots`     | Regenerates `docs/screenshots/`                                       |
 | `npm run check`           | lint + format check + unit tests + build                              |
 
@@ -258,6 +260,22 @@ core experiences; a three-step “How Cuppa works”; a closing call to action; 
 | —   | One participant wanted more filters; two didn't | Method, rating and sort stay visible. Origin and date range sit behind a **More filters** disclosure, so nothing extra shows up for people who don't need it.                                                                                                               |
 | —   | Participants liked the cup rating               | Kept and improved: native radio inputs, arrow-key support, a hover preview and a text readout.                                                                                                                                                                              |
 
+## Coffee Reviews usability study (Sai Varun) → fixes
+
+A second study tested the Tasting Board with four tasks: T1 filter by roaster and rating and read
+the average, T2 log in and write a five-cup review, T3 edit that review, T4 delete it. These are
+the six issues it found and what changed. `npm run test:study` replays all four tasks in Chrome and
+checks every fix below.
+
+| #   | Finding                                                                                      | Fix                                                                                                                                                                                                                                                                                                                                                              |
+| --- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | “Tasting Board” didn't say what it was, and people mixed up Log a Brew and writing a review  | Renamed **Coffee Reviews** in the nav, footer, page title and heading (the “Tasting Board” name stays as the eyebrow). A `PagePurpose` note on My Brews, Log a Brew, Coffee Reviews, Write a review and My Reviews says who can see the page (private journal vs. public review) and links to the other action (“Write a review instead”, “Log a Brew instead”). |
+| 2   | After logging in, people landed on My Brews and had to find their way back to write a review | Log in / Get Started in the header carry `?next=` with the current page, so logging in from Coffee Reviews returns you there. The Home cards are marked **Private · only you** and **Public · for everyone**, and each has its own action: **Log a Brew** and **Write a review** (which goes through login and then straight to the review form).                |
+| 3   | The review's own rating and the coffee's average rating looked the same                      | Each card labels its cups **“This review’s rating”**, and the average box says **“Average of all N reviews for this coffee”** (or “this is the only review of this coffee”). The rating filter is also labelled “This review’s rating”.                                                                                                                          |
+| 4   | There was no single place to find your own reviews to edit or delete                         | New **My Reviews** page (`/my-reviews`, signed in only) in the nav, footer and Coffee Reviews header, with edit and delete on each card. Editing from My Reviews returns to My Reviews.                                                                                                                                                                          |
+| 5   | Publishing, editing and deleting gave no clear confirmation                                  | Toasts (“Review published”, “Review updated”, “Review deleted”), and the saved review appears first with a **Just posted** / **Just updated** tag.                                                                                                                                                                                                               |
+| 6   | Filtering didn't say how many reviews matched                                                | The results header reads **“16 reviews found (of 240)”** while filters are on.                                                                                                                                                                                                                                                                                   |
+
 ## Accessibility
 
 Target: **WCAG 2.2 AA**. What's in place:
@@ -294,12 +312,13 @@ All results below are from the production build (`vite build` + `vite preview`),
 | `npm run lint` (ESLint + jsx-a11y strict)        | ✅ 0 errors, 0 warnings                                                   |
 | `npm run format:check` (Prettier)                | ✅ all files formatted                                                    |
 | `npm test` (Vitest)                              | ✅ 24 tests, 5 files                                                      |
-| `npm run build`                                  | ✅ JS 415 kB (130 kB gzip), CSS 79 kB (14 kB gzip)                        |
-| `npm run test:a11y` (axe-core, WCAG 2.2 AA + BP) | ✅ **0 violations** across 27 audits (7 routes × 2 viewports + 13 states) |
+| `npm run build`                                  | ✅ JS 423 kB (131 kB gzip), CSS 83 kB (15 kB gzip)                        |
+| `npm run test:a11y` (axe-core, WCAG 2.2 AA + BP) | ✅ **0 violations** across 30 audits (8 routes × 2 viewports + 14 states) |
 | `npm run test:e2e` (13-step workflow)            | ✅ all steps pass, including focus checks and persistence after reload    |
-| `npm run test:responsive`                        | ✅ no horizontal overflow on 42 route × viewport combinations             |
+| `npm run test:responsive`                        | ✅ no horizontal overflow on 48 route × viewport combinations             |
+| `npm run test:study` (Coffee Reviews study)      | ✅ T1–T4 pass: filters + count, login return, publish, edit, delete       |
 | `npm run test:keyboard`                          | ✅ skip link, route focus, dialogs, cup rating arrows, mobile menu        |
-| Lighthouse (mobile preset, 7 routes)             | ✅ Accessibility **100** on every route (table below)                     |
+| Lighthouse (mobile preset, 9 routes)             | ✅ Accessibility **100** on every route (table below)                     |
 
 **Lighthouse 13**: default mobile emulation with simulated throttling. Signed-in routes were
 audited in a Chrome profile signed in to the demo account (`--disable-storage-reset`), so they
@@ -307,11 +326,13 @@ score the real page rather than the redirect to Login.
 
 | Route                   | Performance | Accessibility | Best Practices | SEO |
 | ----------------------- | ----------- | ------------- | -------------- | --- |
-| `/`                     | 97          | 100           | 100            | 100 |
+| `/`                     | 98          | 100           | 100            | 100 |
 | `/brews`                | 100         | 100           | 100            | 100 |
 | `/brews/new`            | 100         | 100           | 100            | 100 |
 | `/brews/brew-1200/edit` | 100         | 100           | 100            | 100 |
 | `/tastings`             | 100         | 100           | 100            | 100 |
+| `/tastings/new`         | 100         | 100           | 100            | 100 |
+| `/my-reviews`           | 100         | 100           | 100            | 100 |
 | `/login`                | 100         | 100           | 100            | 100 |
 | `/register`             | 100         | 100           | 100            | 100 |
 
@@ -350,15 +371,16 @@ format check, unit tests and the build on every push and pull request.
 Desktop (1440px) and mobile (390px) full-page captures of every major page are in
 [`docs/screenshots/`](docs/screenshots). Regenerate them with `npm run screenshots`.
 
-| Page          | Desktop                                                             | Mobile                                                            |
-| ------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Home          | [home-desktop](docs/screenshots/home-desktop.png)                   | [home-mobile](docs/screenshots/home-mobile.png)                   |
-| My Brews      | [my-brews-desktop](docs/screenshots/my-brews-desktop.png)           | [my-brews-mobile](docs/screenshots/my-brews-mobile.png)           |
-| Log a Brew    | [log-brew-desktop](docs/screenshots/log-brew-desktop.png)           | [log-brew-mobile](docs/screenshots/log-brew-mobile.png)           |
-| Edit Brew     | [edit-brew-desktop](docs/screenshots/edit-brew-desktop.png)         | [edit-brew-mobile](docs/screenshots/edit-brew-mobile.png)         |
-| Tasting Board | [tasting-board-desktop](docs/screenshots/tasting-board-desktop.png) | [tasting-board-mobile](docs/screenshots/tasting-board-mobile.png) |
-| Login         | [login-desktop](docs/screenshots/login-desktop.png)                 | [login-mobile](docs/screenshots/login-mobile.png)                 |
-| Register      | [register-desktop](docs/screenshots/register-desktop.png)           | [register-mobile](docs/screenshots/register-mobile.png)           |
+| Page           | Desktop                                                             | Mobile                                                            |
+| -------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Home           | [home-desktop](docs/screenshots/home-desktop.png)                   | [home-mobile](docs/screenshots/home-mobile.png)                   |
+| My Brews       | [my-brews-desktop](docs/screenshots/my-brews-desktop.png)           | [my-brews-mobile](docs/screenshots/my-brews-mobile.png)           |
+| Log a Brew     | [log-brew-desktop](docs/screenshots/log-brew-desktop.png)           | [log-brew-mobile](docs/screenshots/log-brew-mobile.png)           |
+| Edit Brew      | [edit-brew-desktop](docs/screenshots/edit-brew-desktop.png)         | [edit-brew-mobile](docs/screenshots/edit-brew-mobile.png)         |
+| Coffee Reviews | [tasting-board-desktop](docs/screenshots/tasting-board-desktop.png) | [tasting-board-mobile](docs/screenshots/tasting-board-mobile.png) |
+| My Reviews     | [my-reviews-desktop](docs/screenshots/my-reviews-desktop.png)       | [my-reviews-mobile](docs/screenshots/my-reviews-mobile.png)       |
+| Login          | [login-desktop](docs/screenshots/login-desktop.png)                 | [login-mobile](docs/screenshots/login-mobile.png)                 |
+| Register       | [register-desktop](docs/screenshots/register-desktop.png)           | [register-mobile](docs/screenshots/register-mobile.png)           |
 
 ## Mock functionality to connect to the backend
 

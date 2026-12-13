@@ -109,7 +109,7 @@ export default function ReviewFilters({
         <div className={styles.row}>
           <div className={styles.field}>
             <label htmlFor={`${id}-rating`} className={styles.label}>
-              Rating
+              This review’s rating
             </label>
             <select
               id={`${id}-rating`}

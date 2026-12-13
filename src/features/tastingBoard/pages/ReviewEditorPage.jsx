@@ -1,8 +1,9 @@
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import EmptyState from '../../../components/ui/EmptyState.jsx';
 import Button from '../../../components/ui/Button.jsx';
+import PagePurpose from '../../../components/ui/PagePurpose.jsx';
 import { useAuth } from '../../../context/AuthContext.jsx';
 import { useToast } from '../../../context/ToastContext.jsx';
 import useDocumentTitle from '../../../hooks/useDocumentTitle.js';
@@ -18,6 +19,10 @@ export default function ReviewEditorPage() {
   const { user } = useAuth();
   const { notify } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
+  // Go back to where the edit started (Coffee Reviews or My Reviews).
+  const returnTo = location.state?.from === '/my-reviews' ? '/my-reviews' : '/tastings';
+  const returnLabel = returnTo === '/my-reviews' ? 'My Reviews' : 'Coffee Reviews';
   const { reviews, isOwner, addReview, updateReview } = useReviews(user);
   const review = editing ? reviews.find((r) => r.id === id) : null;
 
@@ -28,7 +33,7 @@ export default function ReviewEditorPage() {
         <EmptyState
           headingLevel={2}
           title="You can only edit your own reviews"
-          actions={<Button to="/tastings">Back to the Tasting Board</Button>}
+          actions={<Button to="/tastings">Back to Coffee Reviews</Button>}
         >
           <p>This review doesn’t exist or belongs to another member.</p>
         </EmptyState>
@@ -43,23 +48,28 @@ export default function ReviewEditorPage() {
   const handleSubmit = (record) => {
     if (editing) {
       updateReview(review.id, record);
-      notify({ tone: 'success', message: `Your review of ${record.coffee} was updated.` });
+      notify({
+        tone: 'success',
+        title: 'Review updated',
+        message: `Your review of ${record.coffee} was saved.`,
+      });
+      navigate(returnTo, { state: { highlight: { id: review.id, kind: 'updated' } } });
     } else {
-      addReview(record);
+      const created = addReview(record);
       notify({
         tone: 'success',
         title: 'Review published',
         message: `Thanks for sharing ${record.coffee} with the community.`,
       });
+      navigate('/tastings', { state: { highlight: { id: created.id, kind: 'posted' } } });
     }
-    navigate('/tastings');
   };
 
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <Link to="/tastings" className={styles.back}>
-          <ArrowLeft aria-hidden="true" /> Back to the Tasting Board
+        <Link to={returnTo} className={styles.back}>
+          <ArrowLeft aria-hidden="true" /> Back to {returnLabel}
         </Link>
         <p className={styles.eyebrow}>{editing ? 'Editing your review' : 'Share a coffee'}</p>
         <h1 className={styles.title}>
@@ -70,12 +80,18 @@ export default function ReviewEditorPage() {
             ? 'Update your rating or notes. Changes appear on the board straight away.'
             : 'Tell other brewers what you tasted and how you brewed it.'}
         </p>
+        <div className={styles.purpose}>
+          <PagePurpose linkTo="/brews/new" linkLabel="Log a Brew instead">
+            Your review is <strong>public</strong> on Coffee Reviews. Just want to save your own
+            brewing recipe privately?
+          </PagePurpose>
+        </div>
       </header>
       <ReviewForm
         initialValues={initial}
         submitLabel={editing ? 'Save review' : 'Publish review'}
         onSubmit={handleSubmit}
-        onCancel={() => navigate('/tastings')}
+        onCancel={() => navigate(returnTo)}
       />
     </div>
   );

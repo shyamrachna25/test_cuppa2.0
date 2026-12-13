@@ -7,11 +7,20 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import styles from './SiteHeader.module.css';
 
+// "Coffee Reviews" replaces "Tasting Board" in navigation: study participants could not
+// tell from the old name that this is where you write a review.
 const NAV_ITEMS = [
   { to: '/', label: 'Home', end: true },
   { to: '/brews', label: 'My Brews' },
-  { to: '/tastings', label: 'Tasting Board' },
+  { to: '/tastings', label: 'Coffee Reviews' },
+  { to: '/my-reviews', label: 'My Reviews', auth: true },
 ];
+
+/** Send people back to the page they were on after logging in. */
+function loginHref(pathname, search) {
+  if (['/', '/login', '/register'].includes(pathname)) return '';
+  return `?next=${encodeURIComponent(pathname + search)}`;
+}
 
 export default function SiteHeader() {
   const { user, logout } = useAuth();
@@ -56,7 +65,8 @@ export default function SiteHeader() {
     navigate('/');
   };
 
-  const navLinks = NAV_ITEMS.map((item) => (
+  const back = loginHref(location.pathname, location.search);
+  const navLinks = NAV_ITEMS.filter((item) => !item.auth || user).map((item) => (
     <li key={item.to}>
       <NavLink
         to={item.to}
@@ -84,10 +94,10 @@ export default function SiteHeader() {
     </div>
   ) : (
     <div className={styles.account}>
-      <Button variant="onDark" size="sm" to="/login" className={styles.loginLink}>
+      <Button variant="onDark" size="sm" to={`/login${back}`} className={styles.loginLink}>
         Log in
       </Button>
-      <Button variant="primary" size="sm" to="/register">
+      <Button variant="primary" size="sm" to={`/register${back}`}>
         Get Started
       </Button>
     </div>

@@ -13,7 +13,7 @@ export default function NotFound() {
       <div className={styles.actions}>
         <Button to="/">Go to the homepage</Button>
         <Button to="/tastings" variant="secondary">
-          Browse the Tasting Board
+          Browse coffee reviews
         </Button>
       </div>
     </div>

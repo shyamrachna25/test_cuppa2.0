@@ -27,7 +27,13 @@ export default function SiteFooter() {
                 <Link to="/brews/new">Log a Brew</Link>
               </li>
               <li>
-                <Link to="/tastings">Tasting Board</Link>
+                <Link to="/tastings">Coffee Reviews</Link>
+              </li>
+              <li>
+                <Link to="/tastings/new">Write a review</Link>
+              </li>
+              <li>
+                <Link to="/my-reviews">My Reviews</Link>
               </li>
             </ul>
           </div>

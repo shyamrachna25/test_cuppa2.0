@@ -118,3 +118,7 @@
     grid-template-columns: 1fr;
   }
 }
+
+.purpose {
+  margin-top: var(--space-4);
+}

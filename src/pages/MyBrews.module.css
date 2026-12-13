@@ -190,3 +190,7 @@
     width: 100%;
   }
 }
+
+.purpose {
+  margin-top: var(--space-4);
+}
