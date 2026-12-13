@@ -120,6 +120,7 @@
 
 .footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
@@ -154,6 +155,11 @@
 .iconButton svg {
   width: 17px;
   height: 17px;
+}
+
+.saved {
+  color: var(--sage-700);
+  background: var(--sage-100);
 }
 
 .danger {

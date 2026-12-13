@@ -37,6 +37,17 @@
   font-size: var(--text-md);
 }
 
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.headerActions > :last-child {
+  min-height: 56px;
+}
+
 .logButton {
   min-height: 56px;
   padding: 0 var(--space-8);
@@ -186,11 +197,11 @@
     align-items: stretch;
   }
 
-  .logButton {
+  .headerActions {
     width: 100%;
   }
-}
 
-.purpose {
-  margin-top: var(--space-4);
+  .headerActions > * {
+    width: 100%;
+  }
 }

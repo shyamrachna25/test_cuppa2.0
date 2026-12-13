@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { LayoutGrid, List, Plus, RotateCcw, SearchX } from 'lucide-react';
+import { BookMarked, LayoutGrid, List, Plus, RotateCcw, SearchX } from 'lucide-react';
 import Button from '../components/ui/Button.jsx';
 import Dialog from '../components/ui/Dialog.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import Pagination from '../components/ui/Pagination.jsx';
-import PagePurpose from '../components/ui/PagePurpose.jsx';
 import EmptyCup from '../components/illustrations/EmptyCup.jsx';
 import StatsSummary from '../components/brews/StatsSummary.jsx';
 import BestBrew from '../components/brews/BestBrew.jsx';
@@ -15,8 +14,11 @@ import BrewRow from '../components/brews/BrewRow.jsx';
 import BrewCard from '../components/brews/BrewCard.jsx';
 import BrewDetailsDialog from '../components/brews/BrewDetailsDialog.jsx';
 import DeleteBrewDialog from '../components/brews/DeleteBrewDialog.jsx';
+import { NameRecipeDialog } from '../components/recipes/RecipeDialogs.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useBrews } from '../context/BrewsContext.jsx';
+import { useRecipes } from '../context/RecipesContext.jsx';
+import { recipeFields } from '../services/recipeService.js';
 import { useToast } from '../context/ToastContext.jsx';
 import useDocumentTitle from '../hooks/useDocumentTitle.js';
 import useDebouncedValue from '../hooks/useDebouncedValue.js';
@@ -55,6 +57,15 @@ export default function MyBrews() {
   const [viewing, setViewing] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [resetOpen, setResetOpen] = useState(false);
+  const [savingRecipe, setSavingRecipe] = useState(null);
+  const { recipes, addRecipe } = useRecipes();
+  const savedByBrew = useMemo(
+    () =>
+      Object.fromEntries(
+        recipes.filter((r) => r.source === 'brew').map((r) => [r.sourceId, r.name]),
+      ),
+    [recipes],
+  );
   // Cards (the original Cuppa layout) or the compact V1 list; remembered per browser.
   const [view, setView] = useState(() =>
     readJSON('brewView', 'cards') === 'list' ? 'list' : 'cards',
@@ -124,6 +135,17 @@ export default function MyBrews() {
     notify({ tone: 'success', message: `Deleted “${target.bean}” from your journal.` });
   };
 
+  const saveRecipe = (name) => {
+    const brew = savingRecipe.brew;
+    addRecipe({ ...recipeFields(brew), name, source: 'brew', sourceId: brew.id });
+    setSavingRecipe(null);
+    notify({
+      tone: 'success',
+      title: 'Recipe saved',
+      message: `“${name}” is in your Recipe Book.`,
+    });
+  };
+
   const confirmReset = () => {
     resetDemo();
     setResetOpen(false);
@@ -148,16 +170,15 @@ export default function MyBrews() {
               ? 'Your coffee journal. Log a brew to start building recipes you can repeat.'
               : 'Your coffee journal — every recipe, rating and tasting note in one place.'}
           </p>
-          <div className={styles.purpose}>
-            <PagePurpose linkTo="/tastings/new" linkLabel="Write a review">
-              My Brews is <strong>private</strong>: only you see these recipes. Reviewing a coffee
-              for other people happens in Coffee Reviews.
-            </PagePurpose>
-          </div>
         </div>
-        <Button to="/brews/new" size="lg" icon={Plus} className={styles.logButton}>
-          Log a Brew
-        </Button>
+        <div className={styles.headerActions}>
+          <Button to="/brews/new" size="lg" icon={Plus} className={styles.logButton}>
+            Log a Brew
+          </Button>
+          <Button to="/recipes" variant="secondary" icon={BookMarked}>
+            Recipe Book
+          </Button>
+        </div>
       </header>
 
       {!ready ? (
@@ -245,6 +266,19 @@ export default function MyBrews() {
                     <BrewItem
                       brew={brew}
                       highlighted={brew.id === highlightId}
+                      savedRecipe={view === 'cards' ? savedByBrew[brew.id] : undefined}
+                      onSaveRecipe={
+                        view === 'cards'
+                          ? (b) =>
+                              setSavingRecipe({
+                                key: b.id,
+                                mode: 'save',
+                                defaultName: `${b.bean.split(' · ').pop()} ${b.method}`,
+                                description: `Keep the recipe for ${b.bean}: the method, ratio, grind, time and water.`,
+                                brew: b,
+                              })
+                          : undefined
+                      }
                       onView={(b) => setViewing(b)}
                       onDelete={(b) => setDeleting(b)}
                     />
@@ -291,6 +325,12 @@ export default function MyBrews() {
       )}
 
       <BrewDetailsDialog brew={viewing} open={Boolean(viewing)} onClose={() => setViewing(null)} />
+      <NameRecipeDialog
+        request={savingRecipe}
+        onCancel={() => setSavingRecipe(null)}
+        onSubmit={saveRecipe}
+        returnFocusRef={historyHeadingRef}
+      />
       <DeleteBrewDialog
         brew={deleting}
         open={Boolean(deleting)}

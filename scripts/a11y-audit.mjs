@@ -11,6 +11,38 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-prac
 
 const STATES = [
   {
+    name: 'recipe-book: save dialog',
+    path: '/recipes',
+    auth: true,
+    act: (p) =>
+      p
+        .getByRole('button', { name: /^Save .* to Recipe Book$/ })
+        .first()
+        .click(),
+  },
+  {
+    name: 'recipe-book: remove dialog + tables open',
+    path: '/recipes',
+    auth: true,
+    act: async (p) => {
+      for (const summary of await p.getByText('Show as a table').all()) await summary.click();
+      await p
+        .getByRole('button', { name: /^Remove/ })
+        .first()
+        .click();
+    },
+  },
+  {
+    name: 'my-brews: save recipe dialog',
+    path: '/brews',
+    auth: true,
+    act: (p) =>
+      p
+        .getByRole('button', { name: /as a recipe$/ })
+        .first()
+        .click(),
+  },
+  {
     name: 'my-brews: delete dialog',
     path: '/brews',
     auth: true,
@@ -130,10 +162,10 @@ async function audit(label, viewportName, path, auth, act) {
   if (auth === 'new') {
     await context.addInitScript(() => {
       localStorage.setItem(
-        'cuppa:v2:session',
+        'cuppa:v3:session',
         JSON.stringify({ id: 'user-new', username: 'newbie' }),
       );
-      localStorage.setItem('cuppa:v2:brews:user-new', '[]');
+      localStorage.setItem('cuppa:v3:brews:user-new', '[]');
     });
   }
   const page = await context.newPage();

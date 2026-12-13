@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import Button from '../components/ui/Button.jsx';
 import CupScore from '../components/ui/CupScore.jsx';
-import HeroStillLife from '../components/illustrations/HeroStillLife.jsx';
+import heroCoffee from '../assets/hero-coffee.jpg';
 import JournalSpread from '../components/illustrations/JournalSpread.jsx';
 import CoffeeBag from '../components/illustrations/CoffeeBag.jsx';
 import useDocumentTitle from '../hooks/useDocumentTitle.js';
@@ -94,7 +94,15 @@ export default function Home() {
 
         <figure className={styles.heroArt}>
           <div className={styles.frame}>
-            <HeroStillLife title="A ceramic cup of coffee with latte art beside a pour-over dripper, coffee beans and a handwritten brew card on a sunlit table." />
+            {/* The original Cuppa hero photo */}
+            <img
+              src={heroCoffee}
+              alt="A latte with leaf art beside a croissant, jam and a small bouquet with a pink rose on a wooden café table."
+              width="720"
+              height="1081"
+              fetchPriority="high"
+              className={styles.photo}
+            />
           </div>
           <div className={styles.floatCard} aria-hidden="true">
             <p className={styles.floatEyebrow}>Best brew this week</p>
@@ -124,41 +132,31 @@ export default function Home() {
         <h2 id="doors-title" className="visually-hidden">
           Get started
         </h2>
-        <div className={styles.welcome}>
-          {user && best ? (
-            <>
-              <p>
-                Welcome back, {capitalize(user.username)}. Your best brew so far is{' '}
-                <strong>{best.bean}</strong>, brewed with {best.method}.
-              </p>
-              <CupScore rating={best.rating} size="sm" />
-              <Button to={`/brews/new?repeat=${best.id}`} size="sm" icon={Repeat2}>
-                Repeat it
-              </Button>
-            </>
-          ) : user ? (
-            <>
-              <p>
-                Welcome, {capitalize(user.username)}. Log your first brew to start your journal.
-              </p>
-              <Button to="/brews/new" size="sm">
-                Log a Brew
-              </Button>
-            </>
-          ) : (
-            <>
-              <p>Log in or create an account to start tracking your own brews.</p>
-              <div className={styles.welcomeActions}>
-                <Button to="/login" size="sm" variant="secondary">
-                  Log in
+        {user && (
+          <div className={styles.welcome}>
+            {best ? (
+              <>
+                <p>
+                  Welcome back, {capitalize(user.username)}. Your best brew so far is{' '}
+                  <strong>{best.bean}</strong>, brewed with {best.method}.
+                </p>
+                <CupScore rating={best.rating} size="sm" />
+                <Button to={`/brews/new?repeat=${best.id}`} size="sm" icon={Repeat2}>
+                  Repeat it
                 </Button>
-                <Button to="/register" size="sm">
-                  Register
+              </>
+            ) : (
+              <>
+                <p>
+                  Welcome, {capitalize(user.username)}. Log your first brew to start your journal.
+                </p>
+                <Button to="/brews/new" size="sm">
+                  Log a Brew
                 </Button>
-              </div>
-            </>
-          )}
-        </div>
+              </>
+            )}
+          </div>
+        )}
         <div className={styles.doorGrid}>
           <article className={`${styles.door} ${styles.doorBrews}`}>
             <div className={styles.doorHead}>
@@ -226,6 +224,7 @@ export default function Home() {
               <li>Bean, origin and brewing method</li>
               <li>Grind, ratio, brew time and water temperature (°F)</li>
               <li>Cup ratings and tasting notes you can search later</li>
+              <li>A Recipe Book that finds the settings behind your best cups</li>
             </ul>
             <Link to={journalHref} className={styles.textLink}>
               Open your journal <ArrowRight aria-hidden="true" />

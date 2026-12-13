@@ -4,7 +4,6 @@ import { PenLine, SearchX } from 'lucide-react';
 import Button from '../../../components/ui/Button.jsx';
 import EmptyState from '../../../components/ui/EmptyState.jsx';
 import Pagination from '../../../components/ui/Pagination.jsx';
-import PagePurpose from '../../../components/ui/PagePurpose.jsx';
 import { useAuth } from '../../../context/AuthContext.jsx';
 import { useToast } from '../../../context/ToastContext.jsx';
 import useDocumentTitle from '../../../hooks/useDocumentTitle.js';
@@ -151,15 +150,6 @@ export default function TastingBoardPage() {
             Honest notes from people who brew at home. Find your next bag by roaster, origin or the
             flavours you love — then share what’s in your cup.
           </p>
-          <div className={styles.purpose}>
-            <PagePurpose
-              linkTo={user ? '/brews/new' : '/login?next=%2Fbrews%2Fnew'}
-              linkLabel="Log a Brew instead"
-            >
-              Reviews here are <strong>public</strong>: everyone can read them. Want to save your
-              own brewing recipe privately?
-            </PagePurpose>
-          </div>
         </div>
         <div className={styles.headerAction}>
           <Button to={writeHref} size="lg" icon={PenLine}>

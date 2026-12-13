@@ -12,6 +12,7 @@ import styles from './SiteHeader.module.css';
 const NAV_ITEMS = [
   { to: '/', label: 'Home', end: true },
   { to: '/brews', label: 'My Brews' },
+  { to: '/recipes', label: 'Recipe Book', auth: true },
   { to: '/tastings', label: 'Coffee Reviews' },
   { to: '/my-reviews', label: 'My Reviews', auth: true },
 ];

@@ -3,7 +3,6 @@ import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import EmptyState from '../../../components/ui/EmptyState.jsx';
 import Button from '../../../components/ui/Button.jsx';
-import PagePurpose from '../../../components/ui/PagePurpose.jsx';
 import { useAuth } from '../../../context/AuthContext.jsx';
 import { useToast } from '../../../context/ToastContext.jsx';
 import useDocumentTitle from '../../../hooks/useDocumentTitle.js';
@@ -80,12 +79,6 @@ export default function ReviewEditorPage() {
             ? 'Update your rating or notes. Changes appear on the board straight away.'
             : 'Tell other brewers what you tasted and how you brewed it.'}
         </p>
-        <div className={styles.purpose}>
-          <PagePurpose linkTo="/brews/new" linkLabel="Log a Brew instead">
-            Your review is <strong>public</strong> on Coffee Reviews. Just want to save your own
-            brewing recipe privately?
-          </PagePurpose>
-        </div>
       </header>
       <ReviewForm
         initialValues={initial}

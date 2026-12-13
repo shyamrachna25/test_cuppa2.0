@@ -23,6 +23,7 @@ best brews, and discover coffee through community tasting reviews.
 - [Implemented features](#implemented-features)
 - [Usability findings → fixes](#usability-findings--fixes)
 - [Coffee Reviews usability study (Sai Varun) → fixes](#coffee-reviews-usability-study-sai-varun--fixes)
+- [Recipe Book](#recipe-book)
 - [Accessibility](#accessibility)
 - [Test results](#test-results)
 - [Deployment](#deployment)
@@ -51,6 +52,7 @@ npm run dev          # http://localhost:5173
 | `npm run test:a11y`       | axe-core audit of every route and interactive state                   |
 | `npm run test:responsive` | Horizontal-overflow + “Log a Brew above the fold” check at 6 widths   |
 | `npm run test:study`      | Replays the four tasks from the Coffee Reviews usability study        |
+| `npm run test:recipes`    | Recipe Book end to end: save, Brew this, rename, remove, charts       |
 | `npm run screenshots`     | Regenerates `docs/screenshots/`                                       |
 | `npm run check`           | lint + format check + unit tests + build                              |
 
@@ -92,7 +94,8 @@ submitted, so the result reads as a substantially improved version of that app r
 | Cherry `#8A3324` accent: roaster names, filled rating cups                             | `--cherry` token; `CupScore`, `CupRating`, review cards, Tasting Board heading                                    |
 | Bean / brewer / cup background patterns                                                | `public/patterns/*.svg`, chosen per section in `Layout` (Home and auth: beans, My Brews: brewers, Tastings: cups) |
 | Tagline “Brew it. Rate it. Find your next bag.” and intro sentence                     | Home hero                                                                                                         |
-| Log-in prompt card and the two My Brews / Tasting Board cards                          | Home, under the hero; signed-in users see their best brew with a Repeat button instead                            |
+| The original hero photo (`hero-coffee.jpg`)                                            | Home hero, inside the arched frame with the overlapping “Best brew” card                                          |
+| The two My Brews / Tasting Board cards                                                 | Home, under the hero; signed-in users also see their best brew with a Repeat button                               |
 | Brew cards in a grid with a coloured edge per method                                   | `BrewCard` (default **Cards** view), `METHOD_COLORS`; the V1 list is still one click away (**List**)              |
 | The six methods: Pour Over, French Press, Espresso, AeroPress, Cold Brew, Other        | `BREW_METHODS` (Cold Brew keeps its slate colour)                                                                 |
 | “2 days ago” relative dates                                                            | `formatRelativeDate()` on brew and review cards (full date in the tooltip and `datetime`)                         |
@@ -107,8 +110,9 @@ Log a Brew button, confirmation before saving edits, stats summary, best-brew pa
 Recently brewed, search/sort/pagination over 1,200 brews, the three-section brew form, the
 details dialog, the mobile menu, and the full accessibility and test suite.
 
-Storage keys moved from `cuppa:v1:` to `cuppa:v2:` because the method list changed; a browser that
-used V1 simply starts with fresh demo data.
+Storage keys moved from `cuppa:v1:` to `cuppa:v2:` when the method list changed, and to `cuppa:v3:`
+when the demo ratings started following the recipe (Recipe Book). A browser with older data simply
+starts fresh.
 
 ## Design direction
 
@@ -124,10 +128,9 @@ journal, with the clarity of a good productivity tool.
   for UI and body text. Headings use `clamp()` so they scale without taking over the viewport.
 - **Texture and depth:** a subtle SVG paper grain, thin warm borders, and restrained warm shadows.
 - **Wordmark:** the original steaming-cup mark beside “Cuppa” in heavy Playfair.
-- **Illustration in place of photography.** The hero still life (ceramic cup with latte art,
-  pour-over on a glass server, beans, window light), the open brew journal, the coffee-bag
-  illustrations and the empty-cup states are all hand-built SVGs. They are consistent, tiny and
-  license-free. See [Known limitations](#known-limitations) for adding real photography.
+- **Photography and illustration.** The hero uses the original Cuppa photo (`src/assets/hero-coffee.jpg`,
+  resized to 720px wide, 136 kB, loaded with `fetchpriority="high"`). The open brew journal, the
+  coffee-bag illustrations and the empty-cup states are hand-built SVGs.
 - **Layouts:** an asymmetric hero with an arched frame and an overlapping recipe card; alternating
   editorial feature rows instead of a card grid; a journal-style brew history (date column, recipe
   line, cup score); a dark featured panel for Best Brew; and a featured review plus filterable cards
@@ -152,7 +155,8 @@ src/
     ui/                       Button · Dialog · FormField · CupRating · CupScore · Pagination · EmptyState · ToastRegion · Wordmark · CupGlyph
     brews/                    StatsSummary · BestBrew · RecentBeans · BrewFilters · BrewRow · RecipeSpecs · BrewForm · MethodPicker · dialogs
     auth/                     AuthLayout · PasswordField · PasswordRequirements
-    illustrations/            HeroStillLife · JournalSpread · CoffeeBag · EmptyCup
+    illustrations/            JournalSpread · CoffeeBag · EmptyCup
+    recipes/                  SweetSpotCard · RecipeCard · RecipeTrend · InsightBars · RecipeDialogs
   pages/                      Home · MyBrews · NewBrew · EditBrew · Login · Register · NotFound
   features/tastingBoard/      Self-contained module (teammate-owned in the original app):
                               pages · components · hooks/useReviews · services/reviewService · data/seedReviews
@@ -267,14 +271,38 @@ the average, T2 log in and write a five-cup review, T3 edit that review, T4 dele
 the six issues it found and what changed. `npm run test:study` replays all four tasks in Chrome and
 checks every fix below.
 
-| #   | Finding                                                                                      | Fix                                                                                                                                                                                                                                                                                                                                                              |
-| --- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | “Tasting Board” didn't say what it was, and people mixed up Log a Brew and writing a review  | Renamed **Coffee Reviews** in the nav, footer, page title and heading (the “Tasting Board” name stays as the eyebrow). A `PagePurpose` note on My Brews, Log a Brew, Coffee Reviews, Write a review and My Reviews says who can see the page (private journal vs. public review) and links to the other action (“Write a review instead”, “Log a Brew instead”). |
-| 2   | After logging in, people landed on My Brews and had to find their way back to write a review | Log in / Get Started in the header carry `?next=` with the current page, so logging in from Coffee Reviews returns you there. The Home cards are marked **Private · only you** and **Public · for everyone**, and each has its own action: **Log a Brew** and **Write a review** (which goes through login and then straight to the review form).                |
-| 3   | The review's own rating and the coffee's average rating looked the same                      | Each card labels its cups **“This review’s rating”**, and the average box says **“Average of all N reviews for this coffee”** (or “this is the only review of this coffee”). The rating filter is also labelled “This review’s rating”.                                                                                                                          |
-| 4   | There was no single place to find your own reviews to edit or delete                         | New **My Reviews** page (`/my-reviews`, signed in only) in the nav, footer and Coffee Reviews header, with edit and delete on each card. Editing from My Reviews returns to My Reviews.                                                                                                                                                                          |
-| 5   | Publishing, editing and deleting gave no clear confirmation                                  | Toasts (“Review published”, “Review updated”, “Review deleted”), and the saved review appears first with a **Just posted** / **Just updated** tag.                                                                                                                                                                                                               |
-| 6   | Filtering didn't say how many reviews matched                                                | The results header reads **“16 reviews found (of 240)”** while filters are on.                                                                                                                                                                                                                                                                                   |
+| #   | Finding                                                                                      | Fix                                                                                                                                                                                                                                                                                                                                               |
+| --- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | “Tasting Board” didn't say what it was, and people mixed up Log a Brew and writing a review  | Renamed **Coffee Reviews** in the nav, footer, page title and heading (the “Tasting Board” name stays as the eyebrow). The Home cards mark My Brews **Private · only you** and Coffee Reviews **Public · for everyone**. (A purpose note on each page was tried and later removed to keep the pages clean.)                                       |
+| 2   | After logging in, people landed on My Brews and had to find their way back to write a review | Log in / Get Started in the header carry `?next=` with the current page, so logging in from Coffee Reviews returns you there. The Home cards are marked **Private · only you** and **Public · for everyone**, and each has its own action: **Log a Brew** and **Write a review** (which goes through login and then straight to the review form). |
+| 3   | The review's own rating and the coffee's average rating looked the same                      | Each card labels its cups **“This review’s rating”**, and the average box says **“Average of all N reviews for this coffee”** (or “this is the only review of this coffee”). The rating filter is also labelled “This review’s rating”.                                                                                                           |
+| 4   | There was no single place to find your own reviews to edit or delete                         | New **My Reviews** page (`/my-reviews`, signed in only) in the nav, footer and Coffee Reviews header, with edit and delete on each card. Editing from My Reviews returns to My Reviews.                                                                                                                                                           |
+| 5   | Publishing, editing and deleting gave no clear confirmation                                  | Toasts (“Review published”, “Review updated”, “Review deleted”), and the saved review appears first with a **Just posted** / **Just updated** tag.                                                                                                                                                                                                |
+| 6   | Filtering didn't say how many reviews matched                                                | The results header reads **“16 reviews found (of 240)”** while filters are on.                                                                                                                                                                                                                                                                    |
+
+## Recipe Book
+
+A second page for the brew journal (`/recipes`, signed in), joining insights and a recipe book:
+Cuppa finds the recipe behind your best cups and keeps the ones you save.
+
+- **Your sweet spots.** For each method with at least five brews: the ratio your cups rate highest
+  at, plus the grind, time and water of your 4- and 5-cup brews at that ratio and the coffee you
+  brewed it with most. Each card shows its evidence (“Brews at 1:2 average 4.2 cups across 45
+  brews. Your Espresso average is 3.6”) and a “+0.6 cups” lift.
+- **Brew this** opens Log a Brew prefilled with the recipe (`/brews/new?sweet=…` or `?recipe=…`),
+  with Back and Cancel returning to the Recipe Book.
+- **My Recipe Book.** Save a sweet spot, or tap the bookmark on any brew card in My Brews, and
+  name it (“Weekday V60”). Each saved recipe shows how often you've brewed it, its average, when
+  you last brewed it and a small trend line with the trend in words (“Up 0.7 cups over your last
+  3 brews”). Rename and remove (with confirmation) on every card.
+- **What makes your best cups.** Average rating by method, by ratio (with a method picker) and by
+  year, on an honest 0–5 scale.
+- **Summary strip:** saved recipes, strongest sweet spot, and how your average cup changed.
+- **Data:** everything is computed from the brew log in `utils/recipeInsights.js` (pure functions,
+  unit-tested). Saved recipes live in `services/recipeService.js` behind `RecipesContext`. The demo
+  account starts with three saved recipes. Demo ratings now depend on how close each brew is to
+  its method's ideal ratio, time and temperature, and improve slightly over time, so the insights
+  have real patterns to find.
 
 ## Accessibility
 
@@ -299,8 +327,10 @@ Target: **WCAG 2.2 AA**. What's in place:
   active filters and pressed chips.
 - Text contrast is AA or better on every surface; form-control borders are at least 4:1.
 - `prefers-reduced-motion` turns off every animation; layouts reflow at 320px and at 400% zoom.
-- Images and illustrations: the hero has descriptive alt text through `role="img"` and
-  `aria-label`; purely decorative art is `aria-hidden`.
+- Images and illustrations: the hero photo has descriptive alt text; purely decorative art is
+  `aria-hidden`.
+- Charts: each Recipe Book chart has a written summary, names and values every bar in text, marks
+  the best bar with a “Best” label (not colour alone), and has a **Show as a table** data table.
 
 ## Test results
 
@@ -311,14 +341,15 @@ All results below are from the production build (`vite build` + `vite preview`),
 | ------------------------------------------------ | ------------------------------------------------------------------------- |
 | `npm run lint` (ESLint + jsx-a11y strict)        | ✅ 0 errors, 0 warnings                                                   |
 | `npm run format:check` (Prettier)                | ✅ all files formatted                                                    |
-| `npm test` (Vitest)                              | ✅ 24 tests, 5 files                                                      |
-| `npm run build`                                  | ✅ JS 423 kB (131 kB gzip), CSS 83 kB (15 kB gzip)                        |
-| `npm run test:a11y` (axe-core, WCAG 2.2 AA + BP) | ✅ **0 violations** across 30 audits (8 routes × 2 viewports + 14 states) |
+| `npm test` (Vitest)                              | ✅ 30 tests, 6 files                                                      |
+| `npm run build`                                  | ✅ JS 440 kB (137 kB gzip), CSS 92 kB (16 kB gzip)                        |
+| `npm run test:a11y` (axe-core, WCAG 2.2 AA + BP) | ✅ **0 violations** across 35 audits (9 routes × 2 viewports + 17 states) |
 | `npm run test:e2e` (13-step workflow)            | ✅ all steps pass, including focus checks and persistence after reload    |
-| `npm run test:responsive`                        | ✅ no horizontal overflow on 48 route × viewport combinations             |
+| `npm run test:responsive`                        | ✅ no horizontal overflow on 54 route × viewport combinations             |
 | `npm run test:study` (Coffee Reviews study)      | ✅ T1–T4 pass: filters + count, login return, publish, edit, delete       |
+| `npm run test:recipes` (Recipe Book)             | ✅ 8 checks: save, Brew this, save from a brew, rename, remove, charts    |
 | `npm run test:keyboard`                          | ✅ skip link, route focus, dialogs, cup rating arrows, mobile menu        |
-| Lighthouse (mobile preset, 9 routes)             | ✅ Accessibility **100** on every route (table below)                     |
+| Lighthouse (mobile preset, 10 routes)            | ✅ Accessibility **100** on every route (table below)                     |
 
 **Lighthouse 13**: default mobile emulation with simulated throttling. Signed-in routes were
 audited in a Chrome profile signed in to the demo account (`--disable-storage-reset`), so they
@@ -326,9 +357,10 @@ score the real page rather than the redirect to Login.
 
 | Route                   | Performance | Accessibility | Best Practices | SEO |
 | ----------------------- | ----------- | ------------- | -------------- | --- |
-| `/`                     | 98          | 100           | 100            | 100 |
+| `/`                     | 100         | 100           | 100            | 100 |
 | `/brews`                | 100         | 100           | 100            | 100 |
 | `/brews/new`            | 100         | 100           | 100            | 100 |
+| `/recipes`              | 100         | 100           | 100            | 100 |
 | `/brews/brew-1200/edit` | 100         | 100           | 100            | 100 |
 | `/tastings`             | 100         | 100           | 100            | 100 |
 | `/tastings/new`         | 100         | 100           | 100            | 100 |
@@ -379,6 +411,7 @@ Desktop (1440px) and mobile (390px) full-page captures of every major page are i
 | Edit Brew      | [edit-brew-desktop](docs/screenshots/edit-brew-desktop.png)         | [edit-brew-mobile](docs/screenshots/edit-brew-mobile.png)         |
 | Coffee Reviews | [tasting-board-desktop](docs/screenshots/tasting-board-desktop.png) | [tasting-board-mobile](docs/screenshots/tasting-board-mobile.png) |
 | My Reviews     | [my-reviews-desktop](docs/screenshots/my-reviews-desktop.png)       | [my-reviews-mobile](docs/screenshots/my-reviews-mobile.png)       |
+| Recipe Book    | [recipe-book-desktop](docs/screenshots/recipe-book-desktop.png)     | [recipe-book-mobile](docs/screenshots/recipe-book-mobile.png)     |
 | Login          | [login-desktop](docs/screenshots/login-desktop.png)                 | [login-mobile](docs/screenshots/login-mobile.png)                 |
 | Register       | [register-desktop](docs/screenshots/register-desktop.png)           | [register-mobile](docs/screenshots/register-mobile.png)           |
 
@@ -392,6 +425,7 @@ Desktop (1440px) and mobile (390px) full-page captures of every major page are i
 | `BrewsContext`: client-side filter, sort, paginate and stats over all brews     | Server-side query params (`q`, `method`, `rating`, `origin`, `range`, `sort`, `page`) and a stats endpoint, or keep the client version if datasets stay small |
 | Brew fields: `ratio` as a number (16 = 1:16), `brewTimeSec`, `tempF`            | **Check the existing Mongo schema**: field names, ratio format, seconds vs. a string, and **whether temperature is stored in °F or °C**                       |
 | `data/generateBrews.js`: 1,200 synthetic brews for the demo user                | Remove, or turn into a database seed script                                                                                                                   |
+| `services/recipeService.js` (saved recipes, demo seed)                          | `GET/POST /api/recipes`, `PATCH/DELETE /api/recipes/:id`; the insights in `utils/recipeInsights.js` can run on the server or stay in the client               |
 | `features/tastingBoard/services/reviewService.js`, `seedReviews.js`             | `GET/POST /api/reviews`, `PUT/DELETE /api/reviews/:id`, with ownership enforced on the server                                                                 |
 | Review ownership checked on the client (`useReviews`, `ReviewEditorPage`)       | Must be enforced by the API; keep the UI checks for UX only                                                                                                   |
 | `RequireAuth`: reads the local session                                          | Check the session with the server, and handle expiry and 401s                                                                                                 |
@@ -401,16 +435,12 @@ Desktop (1440px) and mobile (390px) full-page captures of every major page are i
 
 - **Mock authentication.** Accounts live in one browser's localStorage. It isn't secure and must
   not be used with real passwords.
-- **Illustrations instead of photography.** The brief asked for premium coffee photography. I used
-  hand-built SVG illustrations so the prototype has no licensing questions and no external
-  requests. The original Cuppa's hero photo (`hero-coffee.jpg`) was not in the source archive. To
-  add a photo, place a licensed image in `public/images/` and swap `HeroStillLife` in `Home.jsx` for
-  an `<img>` with meaningful `alt` text.
+- **Photography.** Only the hero uses a photo (the original Cuppa `hero-coffee.jpg`); confirm its
+  licence before any public release beyond the course.
 - **Data is per browser.** Brews and reviews don't sync between devices. Clearing site data resets
   everything.
-- **Optional enhancements not built:** dark theme, brew activity chart, favourite recipes and
-  method illustrations. Each would add contrast testing and complexity without serving the core
-  workflow yet.
+- **Optional enhancements not built:** dark theme and method illustrations. Each would add
+  contrast testing and complexity without serving the core workflow yet.
 - **Testing scope.** Accessibility was tested with axe-core, Lighthouse and scripted keyboard
   checks in Chrome. It has **not** been tested with screen readers (VoiceOver, NVDA) or in
   Safari/Firefox. Do a manual screen-reader pass before claiming full WCAG 2.2 AA conformance.

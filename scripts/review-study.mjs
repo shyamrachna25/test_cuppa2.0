@@ -1,6 +1,6 @@
 /**
  * Replays the four tasks from the Coffee Reviews usability study (SaiVarun report) and
- * checks each fix: page names and purpose notes, returning to the page you came from after
+ * checks each fix: page names, returning to the page you came from after
  * logging in, labelled ratings, a result count, My Reviews, and visible confirmations.
  * Usage: npm run build && npm run preview, then npm run test:study
  */
@@ -25,7 +25,6 @@ ok('Nav says “Coffee Reviews”; Home offers Write a review beside Log a Brew 
 // T1: roaster + rating filters, a result count, and clearly labelled ratings.
 await nav.getByRole('link', { name: 'Coffee Reviews' }).click();
 await page.getByRole('heading', { level: 1, name: 'Coffee Reviews' }).waitFor();
-await page.getByText(/Reviews here are public/).waitFor();
 await page.getByRole('combobox', { name: 'Roaster' }).selectOption('Hearth & Kiln');
 await page.getByRole('combobox', { name: 'This review’s rating' }).selectOption('4');
 const count = (await page.getByText(/reviews? found \(of/).textContent()).trim();
@@ -43,7 +42,6 @@ await page.waitForURL('**/tastings');
 ok('T2 logging in from Coffee Reviews returns you to Coffee Reviews (issue 2)');
 await page.getByRole('link', { name: 'Write a review' }).first().click();
 await page.getByRole('heading', { level: 1, name: 'Write a review' }).waitFor();
-await page.getByText(/Your review is public/).waitFor();
 await page.getByRole('textbox', { name: 'Coffee name' }).fill(COFFEE);
 await page.getByRole('textbox', { name: 'Roaster' }).fill('Hearth & Kiln');
 await page.getByRole('textbox', { name: 'Origin' }).fill('Panama, Boquete');
@@ -86,11 +84,6 @@ await page.getByText('Review deleted').waitFor();
 assert.equal(await page.locator('article', { hasText: COFFEE }).count(), 0);
 assert.equal(path(), '/my-reviews');
 ok('T4 deleted from My Reviews with a confirmation dialog and a toast');
-
-// Log a Brew explains the difference too.
-await page.goto(`${BASE_URL}/brews/new`);
-await page.getByRole('link', { name: 'Write a review instead' }).waitFor();
-ok('Log a Brew says it is private and links to Write a review (issue 1)');
 
 console.log('\nAll usability-study tasks passed.');
 await browser.close();

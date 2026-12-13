@@ -102,6 +102,7 @@ const METHOD_PROFILES = {
     ratio: [15, 17],
     time: [165, 225],
     temp: [196, 205],
+    ideal: { ratio: 16, time: 195, temp: 201 },
   },
   Espresso: {
     weight: 20,
@@ -110,6 +111,7 @@ const METHOD_PROFILES = {
     time: [24, 34],
     temp: [198, 203],
     decimalRatio: true,
+    ideal: { ratio: 2, time: 29, temp: 200 },
   },
   AeroPress: {
     weight: 14,
@@ -117,6 +119,7 @@ const METHOD_PROFILES = {
     ratio: [12, 16],
     time: [90, 150],
     temp: [175, 200],
+    ideal: { ratio: 14, time: 120, temp: 185 },
   },
   'French Press': {
     weight: 11,
@@ -124,9 +127,17 @@ const METHOD_PROFILES = {
     ratio: [12, 15],
     time: [240, 300],
     temp: [195, 205],
+    ideal: { ratio: 13, time: 255, temp: 200 },
   },
   // Moka pot, siphon and the like
-  Other: { weight: 8, grinds: ['Fine'], ratio: [7, 10], time: [240, 330], temp: [200, 212] },
+  Other: {
+    weight: 8,
+    grinds: ['Fine'],
+    ratio: [7, 10],
+    time: [240, 330],
+    temp: [200, 212],
+    ideal: { ratio: 8.5, time: 285, temp: 206 },
+  },
   'Cold Brew': {
     weight: 7,
     grinds: ['Coarse', 'Extra coarse'],
@@ -134,6 +145,7 @@ const METHOD_PROFILES = {
     time: [43200, 64800],
     temp: [40, 68],
     coarseTime: true,
+    ideal: { ratio: 6, time: 57600, temp: 50 },
   },
 };
 
@@ -159,6 +171,30 @@ const NOTE_CLOSERS = {
   2: ['Under-extracted and sour.', 'Bitter finish — grind coarser.', 'Too thin, raise the dose.'],
   1: ['Channelled badly.', 'Stale beans, skip.', 'Over-extracted and harsh.'],
 };
+
+/**
+ * How close a recipe is to its method's sweet spot: 1 = dead on, 0 = at the edge of the range.
+ * Ratings lean on this so the Recipe Book has real patterns to find, the way a real journal would.
+ */
+function recipeCloseness(profile, ratio, time, temp) {
+  const part = (value, [min, max], ideal) =>
+    1 - Math.min(1, Math.abs(value - ideal) / Math.max(ideal - min, max - ideal));
+  const { ideal } = profile;
+  // Ratio matters most, as it does in the cup.
+  return (
+    part(ratio, profile.ratio, ideal.ratio) * 0.6 +
+    part(time, profile.time, ideal.time) * 0.2 +
+    part(temp, profile.temp, ideal.temp) * 0.2
+  );
+}
+
+/** Rating weights move from "off recipe, early days" to "dialled in, with practice". */
+function ratingWeights(closeness, progress) {
+  const skill = Math.min(1, Math.max(0, (closeness - 0.3) * 1.5 + progress * 0.3));
+  const low = [4, 18, 36, 28, 14]; // 5 → 1 cups
+  const high = [46, 40, 10, 3, 1];
+  return [5, 4, 3, 2, 1].map((cups, i) => [cups, low[i] + (high[i] - low[i]) * skill]);
+}
 
 function roundToStep(value, step) {
   return Math.round(value / step) * step;
@@ -188,13 +224,9 @@ export function generateBrews({ count = 1200, seed = 5610, days = 1090 } = {}) {
     const brewTimeSec = profile.coarseTime ? roundToStep(timeRaw, 1800) : roundToStep(timeRaw, 5);
     const tempF = rand.int(profile.temp[0], profile.temp[1]);
 
-    const rating = rand.weighted([
-      [5, 22],
-      [4, 38],
-      [3, 26],
-      [2, 10],
-      [1, 4],
-    ]);
+    const rating = rand.weighted(
+      ratingWeights(recipeCloseness(profile, ratio, brewTimeSec, tempF), i / count),
+    );
 
     const flavours = rand.sample(origin.notes, rand.int(2, 3));
     const notes = `${rand.pick(NOTE_OPENERS)} — ${flavours.join(', ')}. ${rand.pick(NOTE_CLOSERS[rating])}`;

@@ -1,23 +1,39 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Repeat2 } from 'lucide-react';
+import { BookmarkCheck, Repeat2 } from 'lucide-react';
 import BrewForm, { EMPTY_BREW_FORM } from '../components/brews/BrewForm.jsx';
 import FormPageHeader from '../components/brews/FormPageHeader.jsx';
 import DiscardDialog from '../components/brews/DiscardDialog.jsx';
 import { brewToFormValues } from '../components/brews/brewFormValues.js';
 import { useBrews } from '../context/BrewsContext.jsx';
+import { useRecipes } from '../context/RecipesContext.jsx';
+import { sweetSpots } from '../utils/recipeInsights.js';
 import { useToast } from '../context/ToastContext.jsx';
 import useDocumentTitle from '../hooks/useDocumentTitle.js';
 import useBrewSuggestions from '../hooks/useBrewSuggestions.js';
-import { formatDate, todayISO } from '../utils/format.js';
+import { formatDate, formatRatio, todayISO } from '../utils/format.js';
 import styles from './BrewFormPage.module.css';
 
 export default function NewBrew() {
   const [params] = useSearchParams();
   const repeatId = params.get('repeat');
-  const { ready, getBrew, addBrew } = useBrews();
+  const recipeId = params.get('recipe');
+  const sweetMethod = params.get('sweet');
+  const { brews, ready, getBrew, addBrew } = useBrews();
+  const { getRecipe } = useRecipes();
   const source = repeatId ? getBrew(repeatId) : null;
-  useDocumentTitle(source ? 'Repeat a brew' : 'Log a Brew');
+  // "Brew this" from the Recipe Book: a saved recipe, or a method's sweet spot.
+  const sweetSpot = useMemo(
+    () => (sweetMethod ? (sweetSpots(brews).find((s) => s.method === sweetMethod) ?? null) : null),
+    [brews, sweetMethod],
+  );
+  const savedRecipe = recipeId ? getRecipe(recipeId) : null;
+  const recipe = savedRecipe
+    ? { ...savedRecipe, label: savedRecipe.name }
+    : sweetSpot
+      ? { ...sweetSpot, label: `your ${sweetSpot.method} sweet spot` }
+      : null;
+  useDocumentTitle(source ? 'Repeat a brew' : recipe ? 'Brew a recipe' : 'Log a Brew');
   const { notify } = useToast();
   const navigate = useNavigate();
   const suggestions = useBrewSuggestions();
@@ -33,7 +49,9 @@ export default function NewBrew() {
 
   const initialValues = source
     ? brewToFormValues(source, { repeat: true })
-    : { ...EMPTY_BREW_FORM, date: todayISO() };
+    : recipe
+      ? brewToFormValues({ ...recipe, rating: 0, notes: '', date: todayISO() }, { repeat: true })
+      : { ...EMPTY_BREW_FORM, date: todayISO() };
 
   const handleSubmit = (record) => {
     const brew = addBrew(record);
@@ -45,25 +63,36 @@ export default function NewBrew() {
     navigate('/brews', { state: { highlightId: brew.id } });
   };
 
+  const exitTo = recipe ? '/recipes' : '/brews';
   const handleCancel = (dirty) => {
     if (dirty) setDiscardOpen(true);
-    else navigate('/brews');
+    else navigate(exitTo);
   };
 
   return (
     <div className={styles.page}>
       <FormPageHeader
-        eyebrow={source ? 'Repeat a recipe' : 'New journal entry'}
-        title={source ? 'Repeat this brew' : 'Log a Brew'}
+        eyebrow={
+          source ? 'Repeat a recipe' : recipe ? 'From your Recipe Book' : 'New journal entry'
+        }
+        title={source ? 'Repeat this brew' : recipe ? 'Brew this recipe' : 'Log a Brew'}
+        backTo={exitTo}
+        backLabel={recipe ? 'Back to Recipe Book' : undefined}
         badge={
-          source && (
+          (source || recipe) && (
             <span className={styles.badge}>
-              <Repeat2 aria-hidden="true" /> Prefilled
+              {recipe ? <BookmarkCheck aria-hidden="true" /> : <Repeat2 aria-hidden="true" />}{' '}
+              Prefilled
             </span>
           )
         }
         description={
-          source ? (
+          recipe && !source ? (
+            <p>
+              We’ve filled in <strong>{recipe.label}</strong>: {formatRatio(recipe.ratio)},{' '}
+              {recipe.grind.toLowerCase()} grind, with {recipe.bean}. Brew it, then rate the cup.
+            </p>
+          ) : source ? (
             <p>
               We’ve copied your recipe for <strong>{source.bean}</strong> from{' '}
               {formatDate(source.date)}. Adjust anything that changed, then rate the new cup.
@@ -74,7 +103,7 @@ export default function NewBrew() {
         }
       />
       <BrewForm
-        key={repeatId ?? 'new'}
+        key={repeatId ?? recipeId ?? sweetMethod ?? 'new'}
         initialValues={initialValues}
         onSubmit={handleSubmit}
         onCancel={handleCancel}
@@ -84,7 +113,7 @@ export default function NewBrew() {
       <DiscardDialog
         open={discardOpen}
         onKeepEditing={() => setDiscardOpen(false)}
-        onDiscard={() => navigate('/brews')}
+        onDiscard={() => navigate(exitTo)}
       />
     </div>
   );

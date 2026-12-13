@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import { Link, useLocation } from 'react-router-dom';
-import { Eye, Pencil, Repeat2, Sparkles, Trash2 } from 'lucide-react';
+import { BookmarkCheck, BookmarkPlus, Eye, Pencil, Repeat2, Sparkles, Trash2 } from 'lucide-react';
 import CupScore from '../ui/CupScore.jsx';
 import MethodTag from './MethodTag.jsx';
 import { brewShape } from './brewShape.js';
@@ -18,7 +18,14 @@ import styles from './BrewCard.module.css';
  * The original Cuppa brew card (method-coloured edge, recipe grid, cups, relative date),
  * rebuilt with labelled actions and a Repeat shortcut.
  */
-export default function BrewCard({ brew, highlighted = false, onView, onDelete }) {
+export default function BrewCard({
+  brew,
+  highlighted = false,
+  onView,
+  onDelete,
+  savedRecipe,
+  onSaveRecipe,
+}) {
   const location = useLocation();
   const context = `${brew.bean}, ${formatDate(brew.date)}`;
   const [roaster, ...rest] = brew.bean.split(' · ');
@@ -96,6 +103,32 @@ export default function BrewCard({ brew, highlighted = false, onView, onDelete }
               <span className="visually-hidden">Repeat {context}</span>
             </Link>
           </li>
+          {onSaveRecipe && (
+            <li>
+              {savedRecipe ? (
+                <Link
+                  to="/recipes"
+                  className={`${styles.iconButton} ${styles.saved}`}
+                  title={`In Recipe Book as “${savedRecipe}”`}
+                >
+                  <BookmarkCheck aria-hidden="true" />
+                  <span className="visually-hidden">
+                    {context} is saved in your Recipe Book as {savedRecipe}
+                  </span>
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  className={styles.iconButton}
+                  onClick={(e) => onSaveRecipe(brew, e.currentTarget)}
+                  title="Save as recipe"
+                >
+                  <BookmarkPlus aria-hidden="true" />
+                  <span className="visually-hidden">Save {context} as a recipe</span>
+                </button>
+              )}
+            </li>
+          )}
           <li>
             <Link
               to={`/brews/${brew.id}/edit`}
@@ -129,4 +162,6 @@ BrewCard.propTypes = {
   highlighted: PropTypes.bool,
   onView: PropTypes.func.isRequired,
   onDelete: PropTypes.func.isRequired,
+  savedRecipe: PropTypes.string,
+  onSaveRecipe: PropTypes.func,
 };

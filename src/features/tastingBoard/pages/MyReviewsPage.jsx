@@ -3,7 +3,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { MessageSquarePlus, PenLine } from 'lucide-react';
 import Button from '../../../components/ui/Button.jsx';
 import EmptyState from '../../../components/ui/EmptyState.jsx';
-import PagePurpose from '../../../components/ui/PagePurpose.jsx';
 import { useAuth } from '../../../context/AuthContext.jsx';
 import { useToast } from '../../../context/ToastContext.jsx';
 import useDocumentTitle from '../../../hooks/useDocumentTitle.js';
@@ -63,12 +62,6 @@ export default function MyReviewsPage() {
             Every review you’ve written, in one place. Change your rating or notes, or delete a
             review you no longer want to share.
           </p>
-          <div className={styles.purpose}>
-            <PagePurpose linkTo="/tastings" linkLabel="Browse all coffee reviews">
-              These reviews are <strong>public</strong>. Other people’s reviews are on Coffee
-              Reviews.
-            </PagePurpose>
-          </div>
         </div>
         <div className={styles.headerAction}>
           <Button to="/tastings/new" size="lg" icon={PenLine}>

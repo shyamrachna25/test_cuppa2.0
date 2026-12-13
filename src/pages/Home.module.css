@@ -90,7 +90,7 @@
 .heroArt {
   position: relative;
   margin: 0;
-  padding: 0 var(--space-8) var(--space-10) 0;
+  padding: 0 0 var(--space-10) var(--space-8);
 }
 
 .frame {
@@ -101,9 +101,16 @@
   box-shadow: var(--shadow-lg);
 }
 
+.photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 72%;
+}
+
 .floatCard {
   position: absolute;
-  right: 0;
+  left: 0;
   bottom: 0;
   width: min(17.5rem, 70%);
   padding: var(--space-5);
@@ -111,7 +118,7 @@
   border-radius: var(--radius-md);
   background: var(--warm-white);
   box-shadow: var(--shadow-lg);
-  transform: rotate(2deg);
+  transform: rotate(-2deg);
   transition: transform var(--duration-base) var(--ease-out);
 }
 
@@ -197,11 +204,6 @@
 .welcome > p {
   flex: 1 1 22rem;
   font-size: var(--text-md);
-}
-
-.welcomeActions {
-  display: flex;
-  gap: var(--space-2);
 }
 
 .doorGrid {
@@ -609,7 +611,7 @@
   }
 
   .heroArt {
-    padding-right: 0;
+    padding-left: 0;
     padding-bottom: 0;
   }
 

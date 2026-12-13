@@ -27,6 +27,9 @@ export default function SiteFooter() {
                 <Link to="/brews/new">Log a Brew</Link>
               </li>
               <li>
+                <Link to="/recipes">Recipe Book</Link>
+              </li>
+              <li>
                 <Link to="/tastings">Coffee Reviews</Link>
               </li>
               <li>

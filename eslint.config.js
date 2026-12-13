@@ -39,6 +39,7 @@ export default [
             'useAuth',
             'useBrews',
             'useToast',
+            'useRecipes',
             'EMPTY_BREW_FORM',
             'toBrewRecord',
             'EMPTY_REVIEW',
